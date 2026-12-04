@@ -31,8 +31,12 @@
 | 중점 사항 | ① 4차 프론트엔드와 연동되는 백엔드 API 설계·구현 ② CRUD 기능의 완전한 구현 |
 
 ### 범위
-- **필수**: 도서 CRUD, 도서 검색, AI 표지 이미지 생성 (API-01 ~ API-07)
-- **추가**: 구글 로그인, 찜(좋아요), 댓글, 마이페이지 — 필수 기능 완료 후 진행
+| 구분 | 기능 | API |
+| --- | --- | --- |
+| 인증·회원 | 구글 소셜 로그인, 로그아웃, 내 정보 조회·수정, 회원 탈퇴 | AUTH-01 ~ 03, MEMBER-01 ~ 03 |
+| 도서 | 도서 CRUD, 검색, 내가 작성한 도서, AI 표지 이미지 생성 | BOOK-01 ~ 08 |
+| 찜 | 찜 등록·취소, 찜 개수, 내가 찜한 도서, 찜 여부 | LIKE-01 ~ 05 |
+| 댓글 | ERD 설계 완료, API는 추후 정의 | — |
 
 ---
 
@@ -57,10 +61,11 @@
 | Framework | Spring Boot 4.2, Spring MVC (REST API) |
 | ORM | Spring Data JPA (Hibernate) |
 | DB | H2 (인메모리, `jdbc:h2:mem:bookdb`) |
+| 인증 | Google OAuth 2.0 소셜 로그인 |
 | 기타 | Lombok, Bean Validation |
 | Build | Gradle |
-| Frontend | React 19 · Vite · fetch ([4차 저장소](https://github.com/KT-AIVLE-miniProject-4th/walking_library)) |
-| AI | OpenAI 이미지 생성 API |
+| Frontend | React 19 · React Router 7 · Vite 8 · fetch ([4차 저장소](https://github.com/KT-AIVLE-miniProject-4th/walking_library)) |
+| AI | OpenAI 이미지 생성 API (`gpt-image-2`) |
 | 협업 | GitHub, Notion, ERDCloud |
 
 ---
@@ -146,23 +151,34 @@ erDiagram
 
 ## 6. API 명세
 
-### 필수 — 도서 · AI 표지
+모든 API는 `/api`로 시작합니다. 단, 구글 로그인(AUTH-01, AUTH-02)은 OAuth 2.0 표준 경로를 사용합니다.
 
-| API ID | 기능 | Method | Endpoint | 성공 응답 |
-| --- | --- | --- | --- | --- |
-| API-01 | 전체 도서 조회 | GET | `/books` | 200, 도서 목록 |
-| API-02 | 특정 도서 조회 | GET | `/books/{id}` | 200, 도서 |
-| API-03 | 도서 등록 | POST | `/books` | 201, 등록된 도서 |
-| API-04 | 도서 수정 | PATCH | `/books/{id}` | 200, 수정된 도서 |
-| API-05 | 도서 삭제 | DELETE | `/books/{id}` | 204 |
-| API-06 | AI 표지 이미지 생성 | POST | `/covers/generate` | 200, 이미지 URL |
-| API-07 | 도서 검색 | GET | `/books?keyword={keyword}` | 200, 도서 목록 |
+### 6-1. 인증 및 회원 관리 (MEMBERS)
 
-**공통 규칙**
-- 요청·응답 JSON 필드는 프론트엔드에 맞춰 **camelCase**를 사용합니다 (`coverImageUrl`, `createdAt`, `updatedAt`).
-- 수정은 **PATCH**이며, 바뀐 필드만 보냅니다.
-- `createdAt`, `updatedAt`은 서버가 자동으로 기록합니다.
-- 오류 응답: 필수값 누락 `400`, 없는 도서 `404`, 서버 오류 `500`.
+| API ID | 기능 | Method | Endpoint |
+| --- | --- | --- | --- |
+| AUTH-01 | 구글 소셜 로그인 | GET | `/oauth2/authorization/google` |
+| AUTH-02 | 구글 로그인 콜백 | GET | `/login/oauth2/code/google` |
+| AUTH-03 | 로그아웃 | POST | `/api/auth/logout` |
+| MEMBER-01 | 내 회원 정보 조회 | GET | `/api/members/me` |
+| MEMBER-02 | 내 회원 정보 수정 | PATCH | `/api/members/me` |
+| MEMBER-03 | 회원 탈퇴 | DELETE | `/api/members/me` |
+
+- `username`, `email`은 구글에서 받아옵니다. `email`은 수정할 수 없습니다.
+- 내 정보 수정(MEMBER-02)으로 바꿀 수 있는 값은 `username`, `birthyear`, `gender`입니다.
+
+### 6-2. 도서 관리 (BOOK)
+
+| API ID | 기능 | Method | Endpoint |
+| --- | --- | --- | --- |
+| BOOK-01 | 전체 도서 조회 | GET | `/api/books` |
+| BOOK-02 | 특정 도서 조회 | GET | `/api/books/{bookId}` |
+| BOOK-03 | 도서 등록 | POST | `/api/books` |
+| BOOK-04 | 도서 수정 | PATCH | `/api/books/{bookId}` |
+| BOOK-05 | 도서 삭제 | DELETE | `/api/books/{bookId}` |
+| BOOK-06 | 도서 검색 | GET | `/api/books?keyword={keyword}` |
+| BOOK-07 | 내가 작성한 도서 조회 | GET | `/api/members/me/books` |
+| BOOK-08 | AI 표지 이미지 생성 | POST | `/api/covers/generate` |
 
 **도서(Book) 응답 예시**
 ```json
@@ -171,33 +187,57 @@ erDiagram
   "title": "별빛 아래의 서점",
   "author": "홍길동",
   "genre": "에세이",
-  "content": "바다가 보이는 마을, 밤에만 문을 여는 서점이 있다.",
-  "coverImageUrl": "",
+  "content": "바닷가 작은 마을, 밤에만 문을 여는 서점이 있다.",
+  "coverImageUrl": "data:image/png;base64,...",
   "createdAt": "2026-12-04T09:00:00",
   "updatedAt": "2026-12-04T09:00:00"
 }
 ```
 
-### 추가 — 로그인 · 찜 · 댓글 (예정)
+**입력 규칙 (프론트엔드 검사와 동일)**
+- `title`, `author`, `genre`, `content`는 필수입니다.
+- `title`은 50자 이하, `content`는 10자 이상이어야 합니다.
+- `genre`는 `소설`, `에세이`, `시`, `판타지`, `SF`, `추리/스릴러`, `로맨스`, `자기계발`, `기타` 중 하나입니다.
+- `coverImageUrl`에는 AI가 만든 표지가 **base64 data URL**(수 MB)로 저장되므로, 길이 제한이 없는 타입을 써야 합니다.
 
-필수 기능이 끝난 뒤 설계를 확정합니다.
-- 구글 로그인, 내 정보 조회·수정 (성별·출생연도 입력 폼)
-- 찜하기 / 찜 취소 / 내 찜 목록
-- 댓글 목록 · 작성 · 수정 · 삭제 (닉네임, 작성 시간, 내용 표시)
-- 마이페이지: 내가 작성한 글, 찜 목록, 내 정보 수정
+### 6-3. 찜 관리 (LIKES)
+
+| API ID | 기능 | Method | Endpoint |
+| --- | --- | --- | --- |
+| LIKE-01 | 도서 찜 등록 | POST | `/api/books/{bookId}/likes` |
+| LIKE-02 | 도서 찜 취소 | DELETE | `/api/books/{bookId}/likes` |
+| LIKE-03 | 도서 찜 개수 조회 | GET | `/api/books/{bookId}/likes/count` |
+| LIKE-04 | 내가 찜한 도서 조회 | GET | `/api/members/me/likes` |
+| LIKE-05 | 특정 도서 찜 여부 조회 | GET | `/api/books/{bookId}/likes/me` |
+
+- 같은 회원은 같은 도서를 한 번만 찜할 수 있습니다 (`members_id`, `book_id` 유니크).
+- 찜 개수는 별도 필드 없이 LIKES 행 개수로 계산합니다.
+
+### 공통 규칙
+- 요청·응답 JSON 필드는 프론트엔드에 맞춰 **camelCase**를 사용합니다 (`coverImageUrl`, `createdAt`, `updatedAt`).
+- 수정은 **PATCH**이며, 바뀐 필드만 보냅니다.
+- `createdAt`, `updatedAt`은 서버가 자동으로 기록합니다.
+- 상태 코드: 조회·수정 `200`, 등록 `201`, 삭제 `204`, 잘못된 입력 `400`, 로그인 필요 `401`, 권한 없음 `403`, 없는 데이터 `404`, 중복 찜 `409`.
 
 ---
 
 ## 7. 프론트엔드 연동
 
-4차 프론트엔드는 서버 주소를 `src/api/config.js`의 `API_URL` 하나로 관리합니다.
+4차 프론트엔드는 서버 주소를 `src/api/config.js`의 `API_URL` 하나로 관리하고, 그 뒤에 `/books`를 붙여 호출합니다.
+백엔드 API가 `/api`로 시작하므로 `API_URL`에 `/api`까지 넣습니다.
 
 ```js
 // 변경 전 (json-server)
 export const API_URL = 'http://localhost:3000';
 // 변경 후 (Spring Boot)
-export const API_URL = 'http://localhost:8080';
+export const API_URL = 'http://localhost:8080/api';
 ```
+
+| 프론트엔드 기능 | 현재 (4차) | 5차 백엔드 |
+| --- | --- | --- |
+| 목록·상세·등록·수정·삭제 | json-server | BOOK-01 ~ 05 |
+| 제목·저자 검색, 장르 필터 | 프론트엔드에서 처리 | BOOK-06 |
+| AI 표지 생성 | 프론트엔드가 OpenAI 직접 호출 | BOOK-08 |
 
 - 백엔드는 프론트엔드 개발 서버(`http://localhost:5173`)의 요청을 허용하도록 **CORS 설정(WebConfig)**이 필요합니다.
 - OpenAI API Key는 서버·파일·DB에 저장하지 않고, 화면의 입력값을 요청에 담아 전달합니다.
@@ -216,9 +256,12 @@ export const API_URL = 'http://localhost:8080';
 
 | 항목 | 상태 |
 | --- | --- |
+| ERD · API 정의서 | ✅ 완료 |
 | Spring Boot 프로젝트 생성 | ✅ 완료 |
 | Entity — Book, Member, Likes | ✅ 완료 |
 | Entity — Comment | ⏳ 예정 |
-| Repository · Service · Controller | ⏳ 예정 |
+| 도서 API (BOOK-01 ~ 07) | ⏳ 예정 |
+| AI 표지 생성 API (BOOK-08) | ⏳ 예정 |
+| 구글 로그인 · 회원 API (AUTH, MEMBER) | ⏳ 예정 |
+| 찜 API (LIKE-01 ~ 05) | ⏳ 예정 |
 | CORS 설정 (WebConfig) | ⏳ 예정 |
-| AI 표지 생성 연동 | ⏳ 예정 |
