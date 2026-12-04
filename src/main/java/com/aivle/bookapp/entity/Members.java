@@ -9,12 +9,8 @@ import java.time.LocalDateTime;
 @Entity
 @Table(name = "members",
         uniqueConstraints = @UniqueConstraint(columnNames = {"provider", "provider_id"}))
-@Getter
-@Setter
-@NoArgsConstructor
-@AllArgsConstructor
-
-public class Member {
+@Getter @Setter @NoArgsConstructor @AllArgsConstructor
+public class Members {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
