@@ -1,10 +1,11 @@
-# 📚 Walking Library Backend — 걷기가 서재 「작가의 산책」
+# 📚 책임 — Backend
 
 > KT AIVLE School AI 트랙 5차 미니프로젝트 · **3반 11조**
-> AI 표지 생성을 지원하는 도서관리 시스템 — **백엔드 서버**
+> ; 당신의 이야기를 책으로, 책임.
 
-4차 미니프로젝트에서 만든 React 프론트엔드([walking_library](https://github.com/KT-AIVLE-miniProject-4th/walking_library))의 json-server를
-**Spring Boot REST API 서버**로 교체하는 프로젝트입니다.
+**책임**은 누구나 글을 책으로 등록하고 작가가 될 수 있는 창작 플랫폼입니다.
+이 저장소는 4차 미니프로젝트에서 만든 React 프론트엔드([walking_library](https://github.com/KT-AIVLE-miniProject-4th/walking_library))의 json-server를
+**Spring Boot REST API 서버**로 교체하는 백엔드 프로젝트입니다.
 
 ---
 
@@ -25,7 +26,7 @@
 
 | 항목 | 내용 |
 | --- | --- |
-| 주제 | 걷기가 서재 "작가의 산책" — AI 표지 생성을 지원하는 도서관리 시스템 |
+| 주제 | 책임 — AI 표지 생성을 지원하는 도서관리 시스템 |
 | 학습 목표 | Spring Boot 백엔드 서버 개발, REST API 설계·구현, JPA 데이터베이스 연동, 외부 API(OpenAI) 연동 |
 | 중점 사항 | ① 4차 프론트엔드와 연동되는 백엔드 API 설계·구현 ② CRUD 기능의 완전한 구현 |
 
