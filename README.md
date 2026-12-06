@@ -7,9 +7,26 @@
 이 저장소는 4차 미니프로젝트에서 만든 React 프론트엔드([walking_library](https://github.com/KT-AIVLE-miniProject-4th/walking_library))의 json-server를
 **Spring Boot REST API 서버**로 교체하는 백엔드 프로젝트입니다.
 
+**README 작성: [amugeona0159](https://github.com/amugeona0159)**
+
+---
+
+## 현재 구현 상태
+
+현재 코드에는 Book·Members·Likes 엔티티와 Repository, Controller 라우트, Service 골격, CORS 설정이 있습니다. **Service 메서드는 아직 대부분 `null`·`0`·`false`를 반환하거나 비어 있으므로 API 경로가 있어도 실제 도서 CRUD·회원·찜 기능은 동작하지 않습니다.** Google OAuth, AI 표지 생성, 댓글 및 공통 예외 처리도 아직 구현되지 않았습니다. 아래 ERD·API·응답 예시·상태 코드는 **구현을 위한 설계 및 목표**로 읽어 주세요.
+
+| 구분 | 현재 상태 |
+| --- | --- |
+| 엔티티·Repository | Book, Members, Likes 골격 작성 |
+| Controller | 도서, 회원, 찜 경로 매핑 작성 |
+| Service | 구현 예정 |
+| CORS | `http://localhost:5173` 허용 설정 완료 |
+| 인증·표지 생성·댓글 | 구현 예정 |
+
 ---
 
 ## 목차
+0. [현재 구현 상태](#현재-구현-상태)
 1. [프로젝트 개요](#1-프로젝트-개요)
 2. [팀 구성](#2-팀-구성-rr)
 3. [기술 스택](#3-기술-스택)
@@ -61,11 +78,11 @@
 | Framework | Spring Boot 4.2, Spring MVC (REST API) |
 | ORM | Spring Data JPA (Hibernate) |
 | DB | H2 (인메모리, `jdbc:h2:mem:bookdb`) |
-| 인증 | Google OAuth 2.0 소셜 로그인 |
+| 인증 (예정) | Google OAuth 2.0 소셜 로그인 |
 | 기타 | Lombok, Bean Validation |
 | Build | Gradle |
 | Frontend | React 19 · React Router 7 · Vite 8 · fetch ([4차 저장소](https://github.com/KT-AIVLE-miniProject-4th/walking_library)) |
-| AI | OpenAI 이미지 생성 API (`gpt-image-2`) |
+| AI (예정) | OpenAI 이미지 생성 API (`gpt-image-2`) |
 | 협업 | GitHub, Notion, ERDCloud |
 
 ---
@@ -88,6 +105,8 @@
 ---
 
 ## 5. ERD
+
+> 아래 COMMENT는 설계안입니다. 현재 코드에는 Comment 엔티티가 없습니다.
 
 ```mermaid
 erDiagram
@@ -150,6 +169,8 @@ erDiagram
 ---
 
 ## 6. API 명세
+
+> 아래 표는 개발 목표입니다. 도서·회원·찜의 Controller 경로만 존재하고 Service 로직은 미구현입니다. AUTH-01~03과 BOOK-08은 Controller도 아직 없습니다. 응답 예시 및 상태 코드는 구현 후 검증이 필요합니다.
 
 모든 API는 `/api`로 시작합니다. 단, 구글 로그인(AUTH-01, AUTH-02)은 OAuth 2.0 표준 경로를 사용합니다.
 
@@ -223,6 +244,8 @@ erDiagram
 
 ## 7. 프론트엔드 연동
 
+> 다음 주소 변경은 백엔드 기능이 완성되고 요청·응답을 맞춘 뒤 적용하는 계획입니다.
+
 4차 프론트엔드는 서버 주소를 `src/api/config.js`의 `API_URL` 하나로 관리하고, 그 뒤에 `/books`를 붙여 호출합니다.
 백엔드 API가 `/api`로 시작하므로 `API_URL`에 `/api`까지 넣습니다.
 
@@ -264,4 +287,8 @@ export const API_URL = 'http://localhost:8080/api';
 | AI 표지 생성 API (BOOK-08) | ⏳ 예정 |
 | 구글 로그인 · 회원 API (AUTH, MEMBER) | ⏳ 예정 |
 | 찜 API (LIKE-01 ~ 05) | ⏳ 예정 |
-| CORS 설정 (WebConfig) | ⏳ 예정 |
+| CORS 설정 (WebConfig) | ✅ 완료 (`http://localhost:5173`) |
+
+---
+
+[5차 백엔드 기획 노션](https://app.notion.com/p/5-BackEnd-11-42c6b1d95ada80fdb12cf3049ed64fdc)
