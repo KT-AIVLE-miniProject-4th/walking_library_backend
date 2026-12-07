@@ -31,4 +31,11 @@ public class LikesService {
                 .orElseThrow(()-> new IllegalArgumentException("도서를 찾을 수 없습니다. id="+ bookId));
         likesRepository.save(new Likes(null, member, book));
     }
+
+    // 좋아요 취소
+    public void unlike(Long memberId, Long bookId) {
+        likesRepository.findByMemberIdAndBookId(memberId, bookId).ifPresent(likesRepository::delete);
+    }
+
+
 }

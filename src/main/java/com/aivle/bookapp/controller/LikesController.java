@@ -21,4 +21,12 @@ public class LikesController {
         return ResponseEntity.status(HttpStatus.CREATED).build();
     }
 
+    //DELETE 좋아요 취소 204
+    @DeleteMapping
+    public ResponseEntity<Void> unlike(@PathVariable Long bookId) {
+        likesService.unlike(LoginMember.requireId(),bookId);
+        return ResponseEntity.noContent().build();
+    }
+
+
 }
