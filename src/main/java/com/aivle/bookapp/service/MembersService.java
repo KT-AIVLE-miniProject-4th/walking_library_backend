@@ -1,7 +1,11 @@
 package com.aivle.bookapp.service;
 
+import com.aivle.bookapp.dto.MemberUpdateRequest;
 import com.aivle.bookapp.entity.Members;
+import com.aivle.bookapp.repository.BookRepository;
+import com.aivle.bookapp.repository.LikesRepository;
 import com.aivle.bookapp.repository.MembersRepository;
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -10,10 +14,39 @@ import org.springframework.stereotype.Service;
 public class MembersService {
 
     private final MembersRepository membersRepository;
+    private final LikesRepository likesRepository;
+    private final BookRepository bookRepository;
 
-    public Members getMe(Long memberId) { return null; }
+    // 3일차에 exception(404) 추가
+    public Members getMe(Long memberId) {
+        return membersRepository.findById(memberId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("회원을 찾을 수 없습니다. id = " + memberId));
+    }
 
-    public Members updateMe(Long memberId, Members request) { return null; }
+    @Transactional
+    public Members updateMe(Long memberId, MemberUpdateRequest request) {
+        Members member = getMe(memberId);
 
-    public void deleteMe(Long memberId) { }
+        if (request.getUsername() != null)
+            member.setUsername(request.getUsername());
+
+        if (request.getBirthyear() != null)
+            member.setBirthyear(request.getBirthyear());
+
+        if (request.getGender() != null)
+            member.setGender(request.getGender());
+
+        return membersRepository.save(member);
+    }
+
+    // 탈퇴 시 작성된 책과 좋아요 모두 삭제
+    @Transactional
+    public void deleteMe(Long memberId) {
+        Members member = getMe(memberId);
+        likesRepository.deleteByMemberId(memberId);
+        // 탈퇴한 회원이 작성한 책의 좋아요 삭제 => deleteByBookMemberId 가 있으면 좋을 것 같음.
+        // 탈퇴한 회원이 작성한 책 삭제
+        membersRepository.delete(member);
+    }
 }
