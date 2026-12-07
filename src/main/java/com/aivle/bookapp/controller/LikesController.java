@@ -28,5 +28,11 @@ public class LikesController {
         return ResponseEntity.noContent().build();
     }
 
+    //GET 좋아요 개수 : 로그인 없이 가능
+    @GetMapping("/count")
+    public long count(@PathVariable Long bookId) {
+        return likesService.count(bookId);
+    }
+
 
 }

@@ -37,5 +37,9 @@ public class LikesService {
         likesRepository.findByMemberIdAndBookId(memberId, bookId).ifPresent(likesRepository::delete);
     }
 
+    // 이 책의 좋아요가 몇 개인지
+    public long count(Long bookId) {
+        return likesRepository.countByBookId(bookId);
+    }
 
 }
