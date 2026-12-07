@@ -38,13 +38,15 @@ public class SecurityConfig {
 
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/h2-console/**", "/oauth2/**", "/login/**", "/error").permitAll()
-                        // 좋아요 개수는 비로그인도 조회 가능
                         .requestMatchers(HttpMethod.GET, "/api/books/*/likes/count").permitAll()
-                        // 회원·좋아요는 로그인 필요
                         .requestMatchers("/api/members/**").authenticated()
                         .requestMatchers("/api/books/*/likes", "/api/books/*/likes/**").authenticated()
-                        // 도서 CRUD는 일단 전부 허용 (TODO: 등록·수정·삭제를 로그인 필수로 바꿀지 팀 결정)
-                        .requestMatchers("/api/books", "/api/books/**").permitAll()
+                        // ★ 도서 조회는 누구나
+                        .requestMatchers(HttpMethod.GET, "/api/books", "/api/books/**").permitAll()
+                        // ★ 도서 등록·수정·삭제는 로그인 필요
+                        .requestMatchers(HttpMethod.POST, "/api/books").authenticated()
+                        .requestMatchers(HttpMethod.PATCH, "/api/books/**").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/api/books/**").authenticated()
                         .anyRequest().permitAll()
                 )
 
