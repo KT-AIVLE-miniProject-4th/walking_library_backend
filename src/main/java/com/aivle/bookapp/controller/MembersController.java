@@ -54,7 +54,7 @@ public class MembersController {
         return bookService.findByMember(memberId);
     }
 
-    @GetMapping("/likes")             // LIKE-04
+    @GetMapping("/likes")
     public List<Book> myLikes() {
         Long memberId = LoginMember.requireId();
 
