@@ -1,7 +1,11 @@
 package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.entity.Book;
+import com.aivle.bookapp.entity.Likes;
+import com.aivle.bookapp.entity.Members;
+import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.repository.LikesRepository;
+import com.aivle.bookapp.repository.MembersRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -11,14 +15,20 @@ import java.util.List;
 public class LikesService {
 
     private final LikesRepository likesRepository;
+    private final MembersRepository membersRepository;
+    private final BookRepository bookRepository;
 
-    public void like(Long memberId, Long bookId) { }
-
-    public void unlike(Long memberId, Long bookId) { }
-
-    public long count(Long bookId) { return 0; }
-
-    public List<Book> myLikes(Long memberId) { return null; }
-
-    public boolean isLiked(Long memberId, Long bookId) { return false; }
+    // 좋아요 누르기
+    public void like(Long memberId, Long bookId) {
+        if(likesRepository.existsByMemberIdAndBookId(memberId, bookId)){
+            return;
+        }
+        Members member = membersRepository
+                .findById(memberId)
+                .orElseThrow(()-> new IllegalArgumentException("회원을 찾을 수 없습니다. id=" + memberId));
+        Book book = bookRepository
+                .findById(bookId)
+                .orElseThrow(()-> new IllegalArgumentException("도서를 찾을 수 없습니다. id="+ bookId));
+        likesRepository.save(new Likes(null, member, book));
+    }
 }
