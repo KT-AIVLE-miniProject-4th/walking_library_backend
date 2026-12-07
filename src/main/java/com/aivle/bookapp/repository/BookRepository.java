@@ -2,9 +2,7 @@ package com.aivle.bookapp.repository;
 
 import com.aivle.bookapp.entity.Book;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface BookRepository extends JpaRepository<Book, Long> {
@@ -16,8 +14,6 @@ public interface BookRepository extends JpaRepository<Book, Long> {
     @Query("select b from Book b order by (select count(l) from Likes l where l.book = b) desc, b.createdAt desc")
     List<Book> findAllOrderByLikes();
 
-    // MEMBER-03 탈퇴: 탈퇴한 회원이 쓴 책의 작성자를 비움 (호출하는 Service 메서드에 @Transactional 필요)
-    @Modifying(flushAutomatically = true, clearAutomatically = true)
-    @Query("update Book b set b.member = null where b.member.id = :memberId")
-    int clearMember(@Param("memberId") Long memberId);
+    // MEMBER-03 탈퇴: 탈퇴한 회원이 쓴 책 삭제
+    void deleteByMemberId(Long memberId);
 }
