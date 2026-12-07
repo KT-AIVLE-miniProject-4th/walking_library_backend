@@ -25,6 +25,9 @@ public interface LikesRepository extends JpaRepository<Likes, Long> {
     // MEMBER-03: 탈퇴 전에 그 회원의 좋아요 먼저 삭제 (호출하는 Service 메서드에 @Transactional 필요)
     void deleteByMemberId(Long memberId);
 
+    // MEMBER-03 탈퇴: 내 책에 다른 사람이 누른 좋아요 삭제
+    void deleteByBookMemberId(Long memberId);
+
     // LIKE-04: 내가 좋아요한 도서 목록 (최근에 누른 순)
     @Query("select l.book from Likes l where l.member.id = :memberId order by l.id desc")
     List<Book> findLikedBooks(@Param("memberId") Long memberId);
