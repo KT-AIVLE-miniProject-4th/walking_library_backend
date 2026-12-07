@@ -35,3 +35,5 @@ out/
 
 ### VS Code ###
 .vscode/
+### 비밀값 (구글 OAuth 키) ###
+.env
