@@ -34,5 +34,9 @@ public class LikesController {
         return likesService.count(bookId);
     }
 
-
+    // GET 내가 눌렀는지
+    @GetMapping("/me")
+    public boolean isLiked(@PathVariable Long bookId) {
+        return likesService.isLiked(LoginMember.requireId(), bookId);
+    }
 }

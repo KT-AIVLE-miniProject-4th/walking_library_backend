@@ -42,4 +42,10 @@ public class LikesService {
         return likesRepository.countByBookId(bookId);
     }
 
+    // 내가 이 도서에 좋아요 눌렀는지
+    public boolean isLiked(Long memberId, Long bookId) {
+        return likesRepository.existsByMemberIdAndBookId(memberId, bookId);
+    }
+
+
 }
