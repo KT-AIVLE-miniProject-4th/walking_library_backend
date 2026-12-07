@@ -47,5 +47,9 @@ public class LikesService {
         return likesRepository.existsByMemberIdAndBookId(memberId, bookId);
     }
 
+    // 내가 좋아요한 도서 목록 : api/members/me/likes -> MembersController
+    public List<Book> myLikes(Long memberId) {
+        return likesRepository.findLikedBooks(memberId);
+    }
 
 }
