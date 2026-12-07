@@ -1,7 +1,7 @@
 package com.aivle.bookapp.controller;
 
+import com.aivle.bookapp.dto.BookResponse;
 import com.aivle.bookapp.dto.MemberUpdateRequest;
-import com.aivle.bookapp.entity.Book;
 import com.aivle.bookapp.entity.Members;
 import com.aivle.bookapp.security.LoginMember;
 import com.aivle.bookapp.service.BookService;
@@ -48,16 +48,16 @@ public class MembersController {
     }
 
     @GetMapping("/books")
-    public List<Book> myBooks() {
+    public List<BookResponse> myBooks() {
         Long memberId = LoginMember.requireId();
 
-        return bookService.findByMember(memberId);
+        return bookService.findByMember(memberId).stream().map(BookResponse::from).toList();
     }
 
     @GetMapping("/likes")
-    public List<Book> myLikes() {
+    public List<BookResponse> myLikes() {
         Long memberId = LoginMember.requireId();
 
-        return likesService.myLikes(memberId);
+        return likesService.myLikes(memberId).stream().map(BookResponse::from).toList();
     }
 }
