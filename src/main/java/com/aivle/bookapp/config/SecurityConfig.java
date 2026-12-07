@@ -29,7 +29,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-                // WebConfig의 CORS 설정(5173, credentials 허용)을 그대로 사용
+                // WebConfig의 corsConfigurationSource Bean(5173, credentials 허용)을 사용
+                // → 로그아웃·401 같은 Security 응답에도 CORS 헤더가 붙음
                 .cors(Customizer.withDefaults())
                 // REST API + 개발 단계라 CSRF 비활성화 (안 끄면 POST/PATCH/DELETE가 403)
                 .csrf(csrf -> csrf.disable())
