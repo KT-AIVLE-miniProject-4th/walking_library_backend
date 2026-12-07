@@ -1,11 +1,14 @@
 package com.aivle.bookapp.controller;
 
+import com.aivle.bookapp.dto.MemberUpdateRequest;
 import com.aivle.bookapp.entity.Book;
 import com.aivle.bookapp.entity.Members;
+import com.aivle.bookapp.security.LoginMember;
 import com.aivle.bookapp.service.BookService;
 import com.aivle.bookapp.service.LikesService;
 import com.aivle.bookapp.service.MembersService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -18,18 +21,43 @@ public class MembersController {
     private final BookService bookService;
     private final LikesService likesService;
 
-    @GetMapping                       // MEMBER-01
-    public Members getMe() { return membersService.getMe(null); }
+    @GetMapping
+    public ResponseEntity<Members> getMe() {
+        Long memberId = LoginMember.requireId();
 
-    @PatchMapping                     // MEMBER-02
-    public Members updateMe(@RequestBody Members request) { return membersService.updateMe(null, request); }
+        Members member = membersService.getMe(memberId);
 
-    @DeleteMapping                    // MEMBER-03
-    public void deleteMe() { membersService.deleteMe(null); }
+        return ResponseEntity.ok(member);
+    }
 
-    @GetMapping("/books")             // BOOK-07
-    public List<Book> myBooks() { return bookService.findByMember(null); }
+    @PatchMapping
+    public ResponseEntity<Members> updateMe(@RequestBody MemberUpdateRequest request) {
+        Long memberId = LoginMember.requireId();
 
-    @GetMapping("/likes")             // LIKE-04
-    public List<Book> myLikes() { return likesService.myLikes(null); }
+        Members member = membersService.updateMe(memberId, request);
+
+        return ResponseEntity.ok(member);
+    }
+
+    @DeleteMapping
+    public ResponseEntity<Void> deleteMe() {
+        Long memberId = LoginMember.requireId();
+        membersService.deleteMe(memberId);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/books")
+    public List<Book> myBooks() {
+        Long memberId = LoginMember.requireId();
+
+        return bookService.findByMember(memberId);
+    }
+
+    @GetMapping("/likes")
+    public List<Book> myLikes() {
+        Long memberId = LoginMember.requireId();
+
+        return likesService.myLikes(memberId);
+    }
 }
