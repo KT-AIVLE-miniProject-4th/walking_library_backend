@@ -7,7 +7,9 @@ import com.aivle.bookapp.repository.LikesRepository;
 import com.aivle.bookapp.repository.MembersRepository;
 import com.aivle.bookapp.security.LoginMember;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
@@ -46,6 +48,7 @@ public class BookService {
 
     public Book update(Long id, BookUpdateRequest request) {
         Book book = findById(id);
+        checkOwner(book);
         if (request.getTitle() != null) book.setTitle(request.getTitle());
         if (request.getAuthor() != null) book.setAuthor(request.getAuthor());
         if (request.getGenre() != null) book.setGenre(request.getGenre());
@@ -57,8 +60,17 @@ public class BookService {
     @Transactional
     public void delete(Long id) {
         Book book = findById(id);
+        checkOwner(book);
         likesRepository.deleteByBookId(id);
         bookRepository.delete(book);
+    }
+
+    // 작성자 본인만 수정·삭제 가능 → 아니면 403. 작성자가 없는 도서(샘플 데이터)는 로그인한 누구나 가능
+    private void checkOwner(Book book) {
+        Long memberId = LoginMember.requireId();
+        if (book.getMember() != null && !memberId.equals(book.getMember().getId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "본인이 등록한 도서만 수정·삭제할 수 있습니다.");
+        }
     }
 
     public List<Book> findByMember(Long memberId) {

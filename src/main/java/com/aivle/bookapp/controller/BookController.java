@@ -1,5 +1,6 @@
 package com.aivle.bookapp.controller;
 
+import com.aivle.bookapp.dto.BookResponse;
 import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.entity.Book;
 import com.aivle.bookapp.service.BookService;
@@ -18,28 +19,28 @@ public class BookController {
     private final BookService bookService;
 
     @GetMapping                               // BOOK-01 (+ BOOK-06 keyword, sort=likes)
-    public List<Book> getBooks(@RequestParam(required = false) String keyword,
-                               @RequestParam(required = false) String sort) {
-        return bookService.findAll(keyword, sort);
+    public List<BookResponse> getBooks(@RequestParam(required = false) String keyword,
+                                       @RequestParam(required = false) String sort) {
+        return bookService.findAll(keyword, sort).stream().map(BookResponse::from).toList();
     }
 
     @GetMapping("/{bookId}")                  // BOOK-02
-    public Book getBook(@PathVariable Long bookId) {
-        return bookService.findById(bookId);
+    public BookResponse getBook(@PathVariable Long bookId) {
+        return BookResponse.from(bookService.findById(bookId));
     }
 
     @PostMapping
-    public ResponseEntity<Book> createBook(
+    public ResponseEntity<BookResponse> createBook(
             @Valid @RequestBody Book book) {
         Book saved = bookService.create(book);
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(saved);
+                .body(BookResponse.from(saved));
     }
 
     @PatchMapping("/{bookId}")
-    public Book updateBook(@PathVariable Long bookId,
-                           @Valid @RequestBody BookUpdateRequest request) {
-        return bookService.update(bookId, request);
+    public BookResponse updateBook(@PathVariable Long bookId,
+                                   @Valid @RequestBody BookUpdateRequest request) {
+        return BookResponse.from(bookService.update(bookId, request));
     }
 
     @DeleteMapping("/{bookId}")
