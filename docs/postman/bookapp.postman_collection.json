@@ -1,0 +1,47 @@
+{
+  "info": {
+    "name": "책임 bookapp (2일차)",
+    "description": "로그인 기능 병합 후 좋아요/회원 요청에는 로그인 세션의 JSESSIONID 쿠키가 필요합니다. 도서 등록 응답의 id를 컬렉션 변수 bookId에 입력하세요.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Book CRUD",
+      "item": [
+        {"name": "1. 목록 조회 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/books"}},
+        {"name": "2. 인기순 목록 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/books?sort=likes"}},
+        {"name": "3. 상세 조회 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}"}},
+        {"name": "4. 등록 (201)", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books", "body": {"mode": "raw", "raw": "{\"title\":\"테스트 도서\",\"author\":\"홍길동\",\"genre\":\"소설\",\"content\":\"열 글자가 넘는 테스트 내용입니다.\"}", "options": {"raw": {"language": "json"}}}, "description": "응답 id를 bookId에 입력"}},
+        {"name": "5. 등록 실패 - 제목 빈 값 (400)", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books", "body": {"mode": "raw", "raw": "{\"title\":\"\",\"author\":\"홍길동\",\"genre\":\"소설\",\"content\":\"열 글자가 넘는 테스트 내용입니다.\"}", "options": {"raw": {"language": "json"}}}}},
+        {"name": "6. 등록 실패 - 내용 10자 미만 (400)", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books", "body": {"mode": "raw", "raw": "{\"title\":\"테스트 도서\",\"author\":\"홍길동\",\"genre\":\"소설\",\"content\":\"짧음\"}", "options": {"raw": {"language": "json"}}}}},
+        {"name": "7. 부분 수정 - 제목만 (200)", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books/{{bookId}}", "body": {"mode": "raw", "raw": "{\"title\":\"제목만 수정\"}", "options": {"raw": {"language": "json"}}}}},
+        {"name": "8. 부분 수정 - 표지만 (200)", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books/{{bookId}}", "body": {"mode": "raw", "raw": "{\"coverImageUrl\":\"data:image/png;base64,AAAA\"}", "options": {"raw": {"language": "json"}}}}},
+        {"name": "9. 부분 수정 실패 - 내용 짧음 (400)", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books/{{bookId}}", "body": {"mode": "raw", "raw": "{\"content\":\"짧음\"}", "options": {"raw": {"language": "json"}}}}},
+        {"name": "10. 삭제 (204)", "request": {"method": "DELETE", "url": "{{baseUrl}}/api/books/{{bookId}}"}}
+      ]
+    },
+    {
+      "name": "Likes",
+      "item": [
+        {"name": "좋아요 (201)", "request": {"method": "POST", "url": "{{baseUrl}}/api/books/{{bookId}}/likes"}},
+        {"name": "좋아요 개수 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}/likes/count"}},
+        {"name": "내가 좋아요 했나 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/books/{{bookId}}/likes/me"}},
+        {"name": "좋아요 취소 (204)", "request": {"method": "DELETE", "url": "{{baseUrl}}/api/books/{{bookId}}/likes"}}
+      ]
+    },
+    {
+      "name": "Members",
+      "item": [
+        {"name": "내 정보 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/members/me"}},
+        {"name": "내 정보 수정 (200)", "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/members/me", "body": {"mode": "raw", "raw": "{\"username\":\"새닉네임\",\"birthyear\":2000,\"gender\":\"FEMALE\"}", "options": {"raw": {"language": "json"}}}}},
+        {"name": "내가 쓴 책 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/members/me/books"}},
+        {"name": "내가 좋아요한 책 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/members/me/likes"}},
+        {"name": "회원 탈퇴 (204)", "request": {"method": "DELETE", "url": "{{baseUrl}}/api/members/me"}}
+      ]
+    }
+  ],
+  "variable": [
+    {"key": "baseUrl", "value": "http://localhost:8080"},
+    {"key": "bookId", "value": "1"}
+  ]
+}
