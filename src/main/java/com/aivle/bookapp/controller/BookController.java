@@ -1,8 +1,12 @@
 package com.aivle.bookapp.controller;
 
+import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.entity.Book;
 import com.aivle.bookapp.service.BookService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
@@ -24,18 +28,23 @@ public class BookController {
         return bookService.findById(bookId);
     }
 
-    @PostMapping                              // BOOK-03
-    public Book createBook(@RequestBody Book book) {
-        return bookService.create(book);
+    @PostMapping
+    public ResponseEntity<Book> createBook(
+            @Valid @RequestBody Book book) {
+        Book saved = bookService.create(book);
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(saved);
     }
 
-    @PatchMapping("/{bookId}")                // BOOK-04
-    public Book updateBook(@PathVariable Long bookId, @RequestBody Book book) {
-        return bookService.update(bookId, book);
+    @PatchMapping("/{bookId}")
+    public Book updateBook(@PathVariable Long bookId,
+                           @Valid @RequestBody BookUpdateRequest request) {
+        return bookService.update(bookId, request);
     }
 
-    @DeleteMapping("/{bookId}")               // BOOK-05
-    public void deleteBook(@PathVariable Long bookId) {
+    @DeleteMapping("/{bookId}")
+    public ResponseEntity<Void> deleteBook(@PathVariable Long bookId) {
         bookService.delete(bookId);
+        return ResponseEntity.noContent().build();
     }
 }
