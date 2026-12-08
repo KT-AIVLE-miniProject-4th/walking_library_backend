@@ -462,30 +462,53 @@ public class GlobalExceptionHandler {
 
 | # | 요청 | 기대 응답 | 결과 |
 | --- | --- | --- | --- |
-| 1 | `GET /api/books/999` | 404 "도서를 찾을 수 없습니다. id=999" | |
-| 2 | `GET /api/books/abc` | 400 "요청 형식이 올바르지 않습니다." | |
-| 3 | `GET /api/bookz` | 404 "요청한 주소를 찾을 수 없습니다." | |
-| 4 | `PUT /api/books/1` | 405 | |
-| 5 | 비로그인 `POST /api/books` | 401 "로그인이 필요합니다." | |
-| 6 | `POST /api/books` 제목 빈 값 + 내용 4자 | 400 (`errors.title`, `errors.content`) | |
-| 7 | `POST /api/books` JSON 깨짐 | 400 | |
-| 8 | `PATCH /api/books/999`, `DELETE /api/books/999` | 404 | |
-| 9 | 다른 회원의 도서 `PATCH` | 403 "본인이 등록한 도서만 수정·삭제할 수 있습니다." | |
-| 10 | `PATCH` 내용 1자 | 400 (`errors.content`) | |
-| 11 | `POST /api/books/999/likes` | 404 | |
-| 12 | `GET /api/books/999/likes/count`, `/likes/me`, `DELETE .../likes` | 404 | |
-| 13 | `PATCH /api/members/me` 닉네임 빈 값 + 출생연도 1800 | 400 (`errors.username`, `errors.birthyear`) | |
-| 14 | `PATCH /api/members/me` 출생연도에 문자 | 400 | |
-| 15 | 탈퇴 직후 같은 쿠키로 `GET /api/members/me` | 401 (탈퇴 시 세션 종료) | |
-| 16 | React `/books/999` 직접 입력 | "도서를 불러오지 못했어요: 도서를 찾을 수 없습니다. id=999" | |
-| 17 | React 로그아웃 상태 | "새 도서 등록" 버튼 숨김, `/books/new`는 로그인 안내 | |
-| 18 | React 다른 회원의 도서 상세 | 수정·삭제 버튼 숨김 | |
-| 19 | React 마이페이지 정보 수정·탭 전환 | 저장 후 이름 바로 반영, 탭별 목록 | |
-| 20 | React 목록 등록순 / 인기순 / 가나다순 | 좋아요 누른 책이 인기순 맨 앞 | |
+| 1 | `GET /api/books/999` | 404 "도서를 찾을 수 없습니다. id=999" | ✅ 통과 |
+| 2 | `GET /api/books/abc` | 400 "요청 형식이 올바르지 않습니다." | ✅ 통과 |
+| 3 | `GET /api/bookz` | 404 "요청한 주소를 찾을 수 없습니다." | ✅ 통과 |
+| 4 | `PUT /api/books/1` | 405 | ✅ 통과 |
+| 5 | 비로그인 `POST /api/books` | 401 "로그인이 필요합니다." | ✅ 통과 |
+| 6 | `POST /api/books` 제목 빈 값 + 내용 4자 | 400 (`errors.title`, `errors.content`) | ✅ 통과 |
+| 7 | `POST /api/books` JSON 깨짐 | 400 | ✅ 통과 |
+| 8 | `PATCH /api/books/999`, `DELETE /api/books/999` | 404 | ✅ 통과 |
+| 9 | 다른 회원의 도서 `PATCH` | 403 "본인이 등록한 도서만 수정·삭제할 수 있습니다." | ✅ 통과 |
+| 10 | `PATCH` 내용 1자 | 400 (`errors.content`) | ✅ 통과 |
+| 11 | `POST /api/books/999/likes` | 404 | ✅ 통과 |
+| 12 | `GET /api/books/999/likes/count`, `/likes/me`, `DELETE .../likes` | 404 | ✅ 통과 |
+| 13 | `PATCH /api/members/me` 닉네임 빈 값 + 출생연도 1800 | 400 (`errors.username`, `errors.birthyear`) | ✅ 통과 |
+| 14 | `PATCH /api/members/me` 출생연도에 문자 | 400 | ✅ 통과 |
+| 15 | 탈퇴 직후 같은 쿠키로 `GET /api/members/me` | 401 (탈퇴 시 세션 종료) | ✅ 통과 |
+| 16 | React `/books/999` 직접 입력 | "도서를 불러오지 못했어요: 도서를 찾을 수 없습니다. id=999" | ✅ 통과 |
+| 17 | React 로그아웃 상태 | "새 도서 등록" 버튼 숨김, `/books/new`는 로그인 안내 | ✅ 통과 |
+| 18 | React 다른 회원의 도서 상세 | 수정·삭제 버튼 숨김 | ✅ 통과 |
+| 19 | React 마이페이지 정보 수정·탭 전환 | 저장 후 이름 바로 반영, 탭별 목록 | ✅ 통과 |
+| 20 | React 목록 등록순 / 인기순 / 가나다순 | 좋아요 누른 책이 인기순 맨 앞 | ✅ 통과 |
 
 실행 방법: 컬렉션 Import → 브라우저에서 `http://localhost:8080/oauth2/authorization/google` 로그인 → F12 → Application → Cookies의 `JSESSIONID`를 요청 Headers에 `Cookie: JSESSIONID=값`으로 넣기 → Exceptions 폴더 **Run folder**. 15번은 테스트용 계정으로 맨 마지막에 실행합니다.
 
-(캡처: Postman Run folder 결과, React 화면)
+### React 화면 캡처
+
+#### 16. 없는 도서 주소 직접 입력
+![16 도서를 찾을 수 없을 때](docs/images/%2316%5B%EB%8F%84%EC%84%9C%EC%B0%BE%EC%9D%84%EC%88%98%EC%97%86%EC%9D%84%EB%95%8C%5D.png)
+
+#### 17. 로그아웃 상태
+![17-1 새 도서 등록 버튼 안 보임](docs/images/%2317-1%5B%EC%83%88%EB%8F%84%EC%84%9C%EB%93%B1%EB%A1%9D%EB%B2%84%ED%8A%BC%EC%95%88%EB%B3%B4%EC%9E%84%5D.png)
+
+![17-2 books/new로 들어갔을 때](docs/images/%2317-2%5Bbooks_new%EB%A1%9C%EB%93%A4%EC%96%B4%EA%B0%94%EC%9D%84%EB%95%8C%5D.png)
+
+#### 18. 다른 회원의 도서
+![18-1 수정·삭제 버튼 안 보임](docs/images/%2318-1%5B%EC%88%98%EC%A0%95%EC%82%AD%EC%A0%9C%EB%B2%84%ED%8A%BC%EC%95%88%EB%B3%B4%EC%9E%84%5D.png)
+
+![18-2 edit 주소로 들어갔을 때](docs/images/%2318-2%5B_edit%EC%9C%BC%EB%A1%9C%EB%93%A4%EC%96%B4%EA%B0%94%EC%9D%84%EB%95%8C%5D.png)
+
+#### 19. 마이페이지
+![19-1 마이페이지 화면](docs/images/%2319-1%5B%EB%A7%88%EC%9D%B4%ED%8E%98%EC%9D%B4%EC%A7%80%ED%99%94%EB%A9%B4%5D.png)
+
+![19-2 마이페이지 정보 수정](docs/images/%2319-2%5B%EB%A7%88%EC%9D%B4%ED%8E%98%EC%9D%B4%EC%A7%80%EC%A0%95%EB%B3%B4%EC%88%98%EC%A0%95%5D.png)
+
+![19-3 로그아웃 및 탈퇴 버튼 클릭 시](docs/images/%2319-3%5B%EB%A1%9C%EA%B7%B8%EC%95%84%EC%9B%83%EB%B0%8F%ED%83%88%ED%87%B4%EB%B2%84%ED%8A%BC%ED%81%B4%EB%A6%AD%EC%8B%9C%5D.png)
+
+#### 20. 도서 목록 정렬
+![20 도서 목록 정렬](docs/images/%2320%5B%EB%8F%84%EC%84%9C%EB%AA%A9%EB%A1%9D%EC%A0%95%EB%A0%AC%5D.png)
 
 ### 트러블슈팅
 
