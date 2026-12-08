@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "책임 bookapp (2일차)",
+    "name": "책임 bookapp",
     "description": "로그인 기능 병합 후 좋아요/회원 요청에는 로그인 세션의 JSESSIONID 쿠키가 필요합니다. 도서 등록 응답의 id를 컬렉션 변수 bookId에 입력하세요.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
@@ -38,10 +38,34 @@
         {"name": "내가 좋아요한 책 (200)", "request": {"method": "GET", "url": "{{baseUrl}}/api/members/me/likes"}},
         {"name": "회원 탈퇴 (204)", "request": {"method": "DELETE", "url": "{{baseUrl}}/api/members/me"}}
       ]
+    },
+    {
+      "name": "Exceptions",
+      "item": [
+        {"name": "1. 없는 도서 조회 (404)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 404\", () => pm.response.to.have.status(404));", "pm.test(\"message 확인\", () => pm.expect(pm.response.json().message).to.eql(\"도서를 찾을 수 없습니다. id=999\"));"]}}], "request": {"method": "GET", "url": "{{baseUrl}}/api/books/999"}},
+        {"name": "2. id가 숫자가 아님 (400)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 400\", () => pm.response.to.have.status(400));", "pm.test(\"message 확인\", () => pm.expect(pm.response.json().message).to.eql(\"요청 형식이 올바르지 않습니다.\"));"]}}], "request": {"method": "GET", "url": "{{baseUrl}}/api/books/abc"}},
+        {"name": "3. 없는 주소 (404)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 404\", () => pm.response.to.have.status(404));", "pm.test(\"message 확인\", () => pm.expect(pm.response.json().message).to.eql(\"요청한 주소를 찾을 수 없습니다.\"));"]}}], "request": {"method": "GET", "url": "{{baseUrl}}/api/bookz"}},
+        {"name": "4. 지원하지 않는 메서드 (405)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 405\", () => pm.response.to.have.status(405));"]}}], "request": {"method": "PUT", "url": "{{baseUrl}}/api/books/1", "description": "로그인 상태에서 확인"}},
+        {"name": "5. 비로그인 등록 (401)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 401\", () => pm.response.to.have.status(401));", "pm.test(\"message 확인\", () => pm.expect(pm.response.json().message).to.eql(\"로그인이 필요합니다.\"));"]}}], "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books", "body": {"mode": "raw", "raw": "{\"title\":\"테스트 도서\",\"author\":\"홍길동\",\"genre\":\"소설\",\"content\":\"열 글자가 넘는 테스트 내용입니다.\"}", "options": {"raw": {"language": "json"}}}, "description": "쿠키를 보내지 않도록 설정되어 있어 로그아웃하지 않아도 됨"}, "protocolProfileBehavior": {"disableCookies": true}},
+        {"name": "6. 등록 실패 - 제목 빈 값 + 내용 4자 (400)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 400\", () => pm.response.to.have.status(400));", "pm.test(\"errors 확인\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"title\", \"content\"));"]}}], "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books", "body": {"mode": "raw", "raw": "{\"title\":\"\",\"author\":\"홍길동\",\"genre\":\"소설\",\"content\":\"네글자임\"}", "options": {"raw": {"language": "json"}}}, "description": "로그인 필요"}},
+        {"name": "7. 등록 실패 - JSON 깨짐 (400)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 400\", () => pm.response.to.have.status(400));"]}}], "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books", "body": {"mode": "raw", "raw": "{\"title\":\"깨진 JSON\",", "options": {"raw": {"language": "json"}}}, "description": "로그인 필요"}},
+        {"name": "8-1. 없는 도서 수정 (404)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 404\", () => pm.response.to.have.status(404));"]}}], "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books/999", "body": {"mode": "raw", "raw": "{\"title\":\"제목만 수정\"}", "options": {"raw": {"language": "json"}}}, "description": "로그인 필요"}},
+        {"name": "8-2. 없는 도서 삭제 (404)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 404\", () => pm.response.to.have.status(404));"]}}], "request": {"method": "DELETE", "url": "{{baseUrl}}/api/books/999", "description": "로그인 필요"}},
+        {"name": "9. 남의 책 수정 (403)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 403\", () => pm.response.to.have.status(403));", "pm.test(\"message 확인\", () => pm.expect(pm.response.json().message).to.eql(\"본인이 등록한 도서만 수정·삭제할 수 있습니다.\"));"]}}], "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books/{{otherBookId}}", "body": {"mode": "raw", "raw": "{\"title\":\"남의 책 수정 시도\"}", "options": {"raw": {"language": "json"}}}, "description": "로그인 필요. 다른 계정이 등록한 도서 id를 컬렉션 변수 otherBookId에 입력"}},
+        {"name": "10. 수정 실패 - 내용 1자 (400)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 400\", () => pm.response.to.have.status(400));", "pm.test(\"errors 확인\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"content\"));"]}}], "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/books/{{bookId}}", "body": {"mode": "raw", "raw": "{\"content\":\"짧\"}", "options": {"raw": {"language": "json"}}}, "description": "로그인 필요. 본인이 등록한 도서 id를 컬렉션 변수 bookId에 입력"}},
+        {"name": "11. 없는 도서 좋아요 (404)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 404\", () => pm.response.to.have.status(404));"]}}], "request": {"method": "POST", "url": "{{baseUrl}}/api/books/999/likes", "description": "로그인 필요"}},
+        {"name": "12-1. 없는 도서 좋아요 개수 (404)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 404\", () => pm.response.to.have.status(404));"]}}], "request": {"method": "GET", "url": "{{baseUrl}}/api/books/999/likes/count", "description": "로그인 필요"}},
+        {"name": "12-2. 없는 도서 내가 좋아요 했나 (404)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 404\", () => pm.response.to.have.status(404));"]}}], "request": {"method": "GET", "url": "{{baseUrl}}/api/books/999/likes/me", "description": "로그인 필요"}},
+        {"name": "12-3. 없는 도서 좋아요 취소 (404)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 404\", () => pm.response.to.have.status(404));"]}}], "request": {"method": "DELETE", "url": "{{baseUrl}}/api/books/999/likes", "description": "로그인 필요"}},
+        {"name": "13. 내 정보 수정 실패 - 이름 빈 값 + 출생연도 1800 (400)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 400\", () => pm.response.to.have.status(400));", "pm.test(\"errors 확인\", () => pm.expect(pm.response.json().errors).to.include.all.keys(\"username\", \"birthyear\"));"]}}], "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/members/me", "body": {"mode": "raw", "raw": "{\"username\":\"\",\"birthyear\":1800}", "options": {"raw": {"language": "json"}}}, "description": "로그인 필요"}},
+        {"name": "14. 내 정보 수정 실패 - 출생연도가 문자 (400)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 400\", () => pm.response.to.have.status(400));"]}}], "request": {"method": "PATCH", "header": [{"key": "Content-Type", "value": "application/json"}], "url": "{{baseUrl}}/api/members/me", "body": {"mode": "raw", "raw": "{\"birthyear\":\"abc\"}", "options": {"raw": {"language": "json"}}}, "description": "로그인 필요"}},
+        {"name": "15. 탈퇴 후 내 정보 조회 (401)", "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.test(\"상태 코드 401\", () => pm.response.to.have.status(401));"]}}], "request": {"method": "GET", "url": "{{baseUrl}}/api/members/me", "description": "맨 마지막에 테스트용 계정으로 확인. Members 폴더의 '회원 탈퇴 (204)'를 먼저 실행한 뒤 같은 쿠키로 요청"}}
+      ]
     }
   ],
   "variable": [
     {"key": "baseUrl", "value": "http://localhost:8080"},
-    {"key": "bookId", "value": "1"}
+    {"key": "bookId", "value": "1"},
+    {"key": "otherBookId", "value": ""}
   ]
 }
