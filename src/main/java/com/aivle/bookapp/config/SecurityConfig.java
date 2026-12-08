@@ -52,8 +52,14 @@ public class SecurityConfig {
                 )
 
                 // /api/** 를 로그인 없이 부르면 구글 로그인 페이지로 보내지 말고 401 JSON 응답
+                // ★ 3일차: 빈 401 대신 ErrorResponse와 같은 모양의 JSON 본문을 보낸다
+                //   (이 401은 Controller에 오기 전 Security 필터에서 나므로 GlobalExceptionHandler가 못 잡음)
                 .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
-                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        (request, response, authException) -> {
+                            response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                            response.setContentType("application/json;charset=UTF-8");
+                            response.getWriter().write("{\"status\":401,\"message\":\"로그인이 필요합니다.\"}");
+                        },
                         PathPatternRequestMatcher.withDefaults().matcher("/api/**")))
 
                 .oauth2Login(oauth -> oauth
