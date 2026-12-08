@@ -10,6 +10,7 @@ import com.aivle.bookapp.repository.LikesRepository;
 import com.aivle.bookapp.repository.MembersRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 
 @Service
@@ -22,6 +23,7 @@ public class LikesService {
 
     // 좋아요 누르기
     // 회원·도서가 없으면 404 (이미 눌렀으면 그대로 둔다)
+    @Transactional
     public void like(Long memberId, Long bookId) {
         Members member = membersRepository
                 .findById(memberId)
@@ -36,24 +38,28 @@ public class LikesService {
     }
 
     // 좋아요 취소
+    @Transactional
     public void unlike(Long memberId, Long bookId) {
         checkBookExists(bookId);
         likesRepository.findByMemberIdAndBookId(memberId, bookId).ifPresent(likesRepository::delete);
     }
 
     // 이 책의 좋아요가 몇 개인지
+    @Transactional(readOnly = true)
     public long count(Long bookId) {
         checkBookExists(bookId);
         return likesRepository.countByBookId(bookId);
     }
 
     // 내가 이 도서에 좋아요 눌렀는지
+    @Transactional(readOnly = true)
     public boolean isLiked(Long memberId, Long bookId) {
         checkBookExists(bookId);
         return likesRepository.existsByMemberIdAndBookId(memberId, bookId);
     }
 
     // 내가 좋아요한 도서 목록 : api/members/me/likes -> MembersController
+    @Transactional(readOnly = true)
     public List<Book> myLikes(Long memberId) {
         return likesRepository.findLikedBooks(memberId);
     }
