@@ -1,16 +1,14 @@
 package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.dto.MemberUpdateRequest;
-import com.aivle.bookapp.entity.Book;
 import com.aivle.bookapp.entity.Members;
 import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.repository.LikesRepository;
 import com.aivle.bookapp.repository.MembersRepository;
-import jakarta.transaction.Transactional;
+import org.springframework.transaction.annotation.Transactional;
+import com.aivle.bookapp.exception.MemberNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-
-import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -20,11 +18,11 @@ public class MembersService {
     private final LikesRepository likesRepository;
     private final BookRepository bookRepository;
 
-    // 3일차에 exception(404) 추가
+    @Transactional(readOnly = true)
     public Members getMe(Long memberId) {
         return membersRepository.findById(memberId)
                 .orElseThrow(() ->
-                        new IllegalArgumentException("회원을 찾을 수 없습니다. id = " + memberId));
+                        new MemberNotFoundException(memberId));
     }
 
     @Transactional
@@ -48,16 +46,10 @@ public class MembersService {
     public void deleteMe(Long memberId) {
         Members member = getMe(memberId);
         likesRepository.deleteByMemberId(memberId);
-
-        // 탈퇴 회원이 작성한 도서 조회
-        List<Book> books = bookRepository.findByMemberIdOrderByCreatedAtDesc(memberId);
-
-        // 탈퇴한 회원이 작성한 책의 좋아요 삭제 => deleteByBookMemberId 가 있으면 좋을 것 같음.
-        for (Book book : books) {
-            likesRepository.deleteByBookId(book.getId());
-        }
-        // 탈퇴한 회원이 작성한 책 삭제
-        bookRepository.deleteAll(books);
+        // 탈퇴 회원이 작성한 책의 좋아요 삭제
+        likesRepository.deleteByBookMemberId(memberId);
+        // 탈퇴 회원이 작성한 도서 삭제
+        bookRepository.deleteByMemberId(memberId);
 
         membersRepository.delete(member);
     }

@@ -11,6 +11,10 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import jakarta.validation.Valid;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpSession;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @RestController
 @RequestMapping("/api/members/me")
@@ -31,7 +35,7 @@ public class MembersController {
     }
 
     @PatchMapping
-    public ResponseEntity<Members> updateMe(@RequestBody MemberUpdateRequest request) {
+    public ResponseEntity<Members> updateMe(@Valid @RequestBody MemberUpdateRequest request) {
         Long memberId = LoginMember.requireId();
 
         Members member = membersService.updateMe(memberId, request);
@@ -40,9 +44,19 @@ public class MembersController {
     }
 
     @DeleteMapping
-    public ResponseEntity<Void> deleteMe() {
+    public ResponseEntity<Void> deleteMe(HttpServletRequest request) {
         Long memberId = LoginMember.requireId();
         membersService.deleteMe(memberId);
+
+        // 기존 로그인 세션 조회 및 무효화
+        HttpSession session = request.getSession(false);
+
+        if (session != null) {
+            session.invalidate();
+        }
+
+        // 현재 요청의 인증정보 제거
+        SecurityContextHolder.clearContext();
 
         return ResponseEntity.noContent().build();
     }
