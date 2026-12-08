@@ -7,22 +7,23 @@
 이 저장소는 4차 미니프로젝트에서 만든 React 프론트엔드([walking_library](https://github.com/KT-AIVLE-miniProject-4th/walking_library))의 json-server를
 **Spring Boot REST API 서버**로 교체하는 백엔드 프로젝트입니다.
 
-**README 작성: [amugeona0159](https://github.com/amugeona0159)**
+**README 작성: [amugeona0159](https://github.com/amugeona0159), [hongsujin2eeZyo](https://github.com/hongsujin2eeZyo)**
 
 ---
 
+
 ## 현재 구현 상태
 
-현재 `main`에는 Book·Members·Likes 엔티티와 Repository, Controller 라우트, Service 골격, CORS 설정이 있습니다. 도서 검증 어노테이션, 응답에서 회원 관계 제외, PATCH 요청 DTO 검증, Postman 컬렉션은 [feature/book-validation-readme](https://github.com/KT-AIVLE-miniProject-4th/walking_library_backend/tree/feature/book-validation-readme) 브랜치에 준비되어 있으며 아직 `main`에 병합되지 않았습니다. **Service 메서드는 아직 대부분 `null`·`0`·`false`를 반환하거나 비어 있고 Controller도 `@Valid`·PATCH DTO를 연결하지 않았으므로 API 경로가 있어도 실제 도서 CRUD·회원·찜 기능은 동작하지 않습니다.** Google OAuth, AI 표지 생성, 댓글 및 공통 예외 처리도 아직 구현되지 않았습니다. 아래 ERD·API·응답 예시·상태 코드는 **구현을 위한 설계 및 목표**로 읽어 주세요.
+도서 CRUD 5종, 입력 검증, 구글 로그인, 회원 정보 조회·수정·탈퇴, 좋아요, 인기 도서 정렬이 `main`에 병합되어 동작합니다. 3일차에는 사용자 정의 예외, 전역 예외 처리, 트랜잭션을 적용합니다([11장](#11-미션-56-구현-내용-3일차)). AI 표지 생성은 4일차 예정입니다.
 
 | 구분 | 현재 상태 |
 | --- | --- |
-| 엔티티·Repository | Book, Members, Likes 골격 작성. Book 입력 제약과 `member`의 `@JsonIgnore`는 작업 브랜치에 준비 |
-| Controller | 도서, 회원, 찜 경로 매핑 작성 |
-| Service | 구현 예정. 현재 메서드 대부분은 임시 반환값 |
-| PATCH DTO·Postman | `BookUpdateRequest` 길이 제약과 요청 19개 컬렉션은 작업 브랜치에 준비. API 성공 여부는 미검증 |
-| CORS | `http://localhost:5173` 허용 설정 완료 |
-| 인증·표지 생성·댓글 | 구현 예정 |
+| 도서 CRUD + 검증 (미션 3·4) | ✅ 완료 |
+| 예외 처리 + 트랜잭션 (미션 5·6) | 🔄 진행 중 — 전역 예외 처리 병합(#23), Service별 예외·트랜잭션 PR 병합 대기 |
+| 구글 로그인 · 회원 · 좋아요 (팀 추가 기능) | ✅ 완료 |
+| CORS | ✅ `http://localhost:5173` |
+| AI 표지 생성 (미션 7) | ⏳ 4일차 |
+| 댓글 | ❌ 범위 제외 (12.04 결정) |
 
 ---
 
@@ -38,6 +39,7 @@
 8. [일정](#8-일정)
 9. [진행 현황](#9-진행-현황)
 10. [미션 3·4 구현 내용](#10-미션-34-구현-내용-2일차)
+11. [미션 5·6 구현 내용](#11-미션-56-구현-내용-3일차)
 
 ---
 
@@ -172,7 +174,7 @@ erDiagram
 
 ## 6. API 명세
 
-> 아래 표는 개발 목표입니다. 도서·회원·찜의 Controller 경로만 존재하고 Service 로직은 미구현입니다. AUTH-01~03과 BOOK-08은 Controller도 아직 없습니다. 응답 예시 및 상태 코드는 구현 후 검증이 필요합니다.
+> BOOK-08(AI 표지 생성)은 4일차 예정이고, 나머지 API는 `main`에 구현되어 있습니다. 로그아웃은 Spring Security 기본 경로인 `POST /logout`을 사용합니다.
 
 모든 API는 `/api`로 시작합니다. 단, 구글 로그인(AUTH-01, AUTH-02)은 OAuth 2.0 표준 경로를 사용합니다.
 
@@ -274,7 +276,8 @@ export const API_URL = 'http://localhost:8080/api';
 | 일차 | 내용 |
 | --- | --- |
 | 1일차 (12.04) | R&R 확정, 4차 프론트엔드 분석, ERD · API 정의서 작성 및 확정, Spring Boot 프로젝트 생성, Entity · Repository · Service · Controller 골격, CORS 설정, Git 초기 커밋 |
-| 2일차 (12.07) | 미션 3·4 계획: 도서 CRUD 5종, 입력 검증, Postman 테스트, 프론트 1차 연동 / 팀 추가 기능: 찜, 회원, 구글 로그인. 검증 규칙과 Postman 파일은 작업 브랜치에 준비했으며 통합 구현·실행 검증은 남아 있음 |
+| 2일차 (12.07) | 미션 3·4: 도서 CRUD 5종, 입력 검증, Postman 테스트, 프론트 1차 연동 / 팀 추가 기능: 좋아요, 회원, 구글 로그인 |
+| 3일차 (12.08) | 미션 5·6: 사용자 정의 예외(`BookNotFoundException`, `MemberNotFoundException`), 전역 예외 처리(`@RestControllerAdvice`), Service별 `@Transactional` 적용, Postman 예외 시나리오 / 프론트: 에러 메시지 표시, 작성자 버튼 처리, 정렬 토글, 마이페이지 꾸미기 |
 
 ---
 
@@ -284,27 +287,28 @@ export const API_URL = 'http://localhost:8080/api';
 | --- | --- |
 | ERD · API 정의서 | ✅ 완료 |
 | Spring Boot 프로젝트 생성 | ✅ 완료 |
-| Entity — Book, Member, Likes | ✅ 완료 |
-| Entity — Comment | ⏳ 예정 |
-| 도서 API (BOOK-01 ~ 07) | ⏳ 예정 |
-| AI 표지 생성 API (BOOK-08) | ⏳ 예정 |
-| 구글 로그인 · 회원 API (AUTH, MEMBER) | ⏳ 예정 |
-| 찜 API (LIKE-01 ~ 05) | ⏳ 예정 |
+| Entity — Book, Members, Likes | ✅ 완료 |
+| 도서 API (BOOK-01 ~ 07) | ✅ 완료 |
+| 구글 로그인 · 회원 API (AUTH, MEMBER) | ✅ 완료 |
+| 찜 API (LIKE-01 ~ 05) | ✅ 완료 |
+| 예외 처리 · 트랜잭션 (미션 5·6) | 🔄 진행 중 (11장 병합 현황 참고) |
 | CORS 설정 (WebConfig) | ✅ 완료 (`http://localhost:5173`) |
+| AI 표지 생성 (BOOK-08) | ⏳ 4일차 |
+| Entity — Comment | ❌ 범위 제외 |
 
 ---
 
 ## 10. 미션 3·4 구현 내용 (2일차)
 
-> 이 장은 [12.07 회의록](https://app.notion.com/p/12-07-42c6b1d95ada8078a442e5e5e335a4de)의 작업 범위와 작업 브랜치의 준비 상태를 함께 기록합니다. 아래 HTTP 상태 코드는 **목표 응답**이며, 실제 API 테스트를 통과했다는 뜻은 아닙니다.
+> 이 장은 [12.07 회의록](https://app.notion.com/p/12-07-42c6b1d95ada8078a442e5e5e335a4de)의 작업 범위를 기록합니다. 2일차 PR #11·#18로 병합되어 Postman으로 확인했습니다.
 
 ### 미션 3. Repository + Service + GET 2종
 
-| 계층 | 담당 내용 | 현재 확인된 상태 |
+| 계층 | 담당 내용 | 상태 |
 | --- | --- | --- |
-| Repository | `JpaRepository<Book, Long>`의 `findAll`, `findById`, `save`, `delete` 활용. H2에서 데이터 확인 | Repository 골격 존재 |
-| Service | `BookService`에서 목록·상세 조회 구현, `@RequiredArgsConstructor`로 의존성 주입 | 생성자 주입 준비, 조회 메서드는 임시 `null` 반환 |
-| Controller | `GET /api/books`, `GET /api/books/{bookId}` | 경로 매핑만 존재 |
+| Repository | `JpaRepository<Book, Long>`의 `findAll`, `findById`, `save`, `delete` 활용. H2에서 데이터 확인 | ✅ 구현 완료 |
+| Service | `BookService`에서 목록·상세 조회 구현, `@RequiredArgsConstructor`로 의존성 주입 | ✅ 구현 완료 |
+| Controller | `GET /api/books`, `GET /api/books/{bookId}` | ✅ 구현 완료 |
 | 프론트 연동 | `src/api/config.js`의 `API_URL`을 `http://localhost:8080/api`로 변경 | 별도 프론트엔드 저장소 작업, 이 백엔드 저장소의 변경 사항 아님 |
 
 ### 미션 4. POST / PATCH / DELETE + 검증
@@ -315,27 +319,182 @@ export const API_URL = 'http://localhost:8080/api';
 | PATCH | `/api/books/{bookId}` | 바꿀 필드만 (`BookUpdateRequest`) | `200 OK` + 수정된 도서 |
 | DELETE | `/api/books/{bookId}` | 없음 | `204 No Content` |
 
-| 필드 | 작업 브랜치에 준비된 Bean Validation 규칙 |
+| 필드 | main에 적용된 Bean Validation 규칙 |
 | --- | --- |
 | title | 필수(`@NotBlank`), 50자 이하(`@Size(max = 50)`) |
 | author | 필수, 50자 이하 |
 | genre | 필수. 허용 장르 목록 검사 및 최대 20자 요청 검증은 아직 없음 |
 | content | 필수, 10자 이상(`@Size(min = 10)`) |
 
-- 작업 브랜치의 `Book` 엔티티에는 등록에 필요한 `@NotBlank`와 길이 제한을 선언했습니다. DB의 `@Column(nullable = false)`는 별도 제약이므로 HTTP 요청에서 400을 내려면 Controller의 `@RequestBody`에 `@Valid`를 연결해야 합니다.
-- PATCH에는 별도 `BookUpdateRequest`를 사용해야 합니다. 이 DTO의 `@Size`는 `null`을 허용하므로 표지만 보내도 다른 필드가 없어 요청을 받을 수 있습니다. 반면 `Book` 엔티티를 그대로 검증하면 생략한 필드가 `@NotBlank`에 걸립니다. 현재 Controller는 아직 `Book`을 받으므로 DTO 연결이 남아 있습니다.
+- `Book` 엔티티에 등록에 필요한 `@NotBlank`와 길이 제한을 선언하고, Controller의 `@RequestBody`에 `@Valid`를 연결해 HTTP 요청 단계에서 400을 냅니다. DB의 `@Column(nullable = false)`는 별도 제약입니다.
+- PATCH에는 별도 `BookUpdateRequest`를 사용해야 합니다. 이 DTO의 `@Size`는 `null`을 허용하므로 표지만 보내도 다른 필드가 없어 요청을 받을 수 있습니다. 반면 `Book` 엔티티를 그대로 검증하면 생략한 필드가 `@NotBlank`에 걸리므로 PATCH는 `@Valid BookUpdateRequest`를 받습니다.
 - 수정 로직은 DTO에서 `null`이 아닌 필드만 기존 도서에 반영해야 합니다. 회의록의 2일차 계획에서는 수정 후 `save()`를 직접 호출하고, 3일차에 트랜잭션과 예외 처리를 정리합니다. 도서 삭제 시 연결된 찜 정리도 별도로 필요합니다.
-- 작업 브랜치의 `Book.member`에 `@JsonIgnore`를 적용해 도서 JSON에서 회원 정보를 제외했습니다. 지연 로딩 프록시의 직렬화 문제를 피하는 목적도 있습니다. 작성자 연결은 서버에서 로그인 회원을 기준으로 처리해야 합니다.
-- 존재하지 않는 도서의 `404` 처리, 로그인 필요 시 `401` 등 공통 오류 규칙은 아직 구현되지 않았습니다. 현재 응답을 표의 목표 코드로 단정하지 않습니다.
+- `Book.member`에 `@JsonIgnore`를 적용해 도서 JSON에서 회원 정보를 제외했습니다. 지연 로딩 프록시의 직렬화 문제를 피하는 목적도 있습니다. 작성자 연결은 서버에서 로그인 회원을 기준으로 처리해야 합니다.
+- 존재하지 않는 도서의 `404` 처리, 로그인 필요 시 `401` 등 공통 오류 규칙은 3일차([11장](#11-미션-56-구현-내용-3일차))에서 구현했습니다.
 
 ### Postman으로 확인할 순서
 
-1. 작업 브랜치의 [`docs/postman/bookapp.postman_collection.json`](https://github.com/KT-AIVLE-miniProject-4th/walking_library_backend/blob/feature/book-validation-readme/docs/postman/bookapp.postman_collection.json)을 Postman에서 Import합니다. Book CRUD 10개, Likes 4개, Members 5개로 총 19개 요청입니다.
+1. [`docs/postman/bookapp.postman_collection.json`](https://github.com/KT-AIVLE-miniProject-4th/walking_library_backend/blob/main/docs/postman/bookapp.postman_collection.json)을 Postman에서 Import합니다. Book CRUD 10개, Likes 4개, Members 5개로 총 19개 요청입니다.
 2. 컬렉션 변수 `baseUrl`(기본 `http://localhost:8080`)과 `bookId`(기본 `1`)를 확인합니다. 개발용 H2 데이터는 서버를 재시작하면 초기화되며 `DataInitializer`가 샘플 회원 1명·도서 3권을 넣습니다.
-3. 서비스 구현과 Controller 검증 연결이 병합된 뒤 도서 등록 응답의 `id`를 `bookId`에 입력합니다. 빈 제목 POST·짧은 내용 POST/PATCH는 **400**, 표지만 PATCH는 **200**, GET 도서 응답의 `member` 미포함을 확인합니다.
-4. 삭제 요청은 해당 도서를 지우므로 조회·수정 확인이 끝난 뒤 실행합니다. 회원 탈퇴 요청도 개발용 계정에서 마지막에 실행합니다. 로그인 구현 후 좋아요·회원 요청에는 유효한 세션 쿠키가 필요합니다.
+3. 도서 등록 응답의 `id`를 `bookId`에 입력합니다. 빈 제목 POST·짧은 내용 POST/PATCH는 **400**, 표지만 PATCH는 **200**, GET 도서 응답의 `member` 미포함을 확인합니다.
+4. 삭제 요청은 해당 도서를 지우므로 조회·수정 확인이 끝난 뒤 실행합니다. 회원 탈퇴 요청도 개발용 계정에서 마지막에 실행합니다. 도서 등록·수정·삭제와 좋아요·회원 요청에는 로그인 세션 쿠키(`JSESSIONID`)가 필요합니다.
 
-HTTP 상태 코드에서 `200`은 성공, `201`은 생성 성공, `204`는 응답 본문 없는 성공, `400`은 잘못된 입력입니다. 컬렉션의 요청 이름에 붙은 숫자는 **예상값**이며 자동 테스트가 통과했다는 표시가 아닙니다.
+HTTP 상태 코드에서 `200`은 성공, `201`은 생성 성공, `204`는 응답 본문 없는 성공, `400`은 잘못된 입력입니다. 컬렉션의 요청 이름에 붙은 숫자는 기대하는 상태 코드입니다.
+
+---
+
+## 11. 미션 5·6 구현 내용 (3일차)
+
+> 3일차 목표: 백엔드 예외 처리와 트랜잭션 적용. 작업 분배는 [12.08 회의록](https://app.notion.com/p/12-08-42c6b1d95ada800492e7f12956704d94)을 따릅니다. 아래 응답은 Postman `Exceptions` 폴더와 React 화면에서 확인합니다.
+
+### 병합 현황
+
+| 이슈 | 내용 | 담당 | 상태 |
+| --- | --- | --- | --- |
+| #0 | 공용 예외 클래스 + `GlobalExceptionHandler` + Security 401 JSON | 전용제 | ✅ 병합 (PR #23) |
+| #1 | `BookService` 예외 + `@Transactional` | 박주영 | ⏳ 병합 대기 |
+| #2 | README 미션 5·6 + Postman 예외 폴더 | 홍수진 | 🔄 PR #21 |
+| #3 | `LikesService` 예외 + `@Transactional` | 김건우 | ⏳ 병합 대기 |
+| #4 | `MembersService` 예외 + `@Transactional`, 회원 수정 `@Valid`, 탈퇴 후 세션 종료 | 신희진 | ⏳ PR #26 |
+
+### 미션 5. 사용자 정의 예외 + @Transactional
+
+**사용자 정의 예외** (`exception` 패키지, `RuntimeException` 상속)
+
+| 클래스 | 던지는 곳 | 응답 |
+| --- | --- | --- |
+| `BookNotFoundException` | `BookService.findById` (수정·삭제도 내부에서 호출), `LikesService` | 404 |
+| `MemberNotFoundException` | `MembersService.getMe`, `LikesService.like` | 404 |
+
+```java
+public class BookNotFoundException extends RuntimeException {
+    public BookNotFoundException(Long bookId) {
+        super("도서를 찾을 수 없습니다. id=" + bookId);
+    }
+}
+```
+
+```java
+// BookService: 상세 조회에서 도서가 없으면 예외 발생 → GlobalExceptionHandler가 404로 변환
+@Transactional(readOnly = true)
+public Book findById(Long id) {
+    return bookRepository.findById(id)
+            .orElseThrow(() -> new BookNotFoundException(id));
+}
+```
+
+- Service는 예외를 **던지기만** 하고, 상태 코드와 메시지는 `GlobalExceptionHandler`가 정리합니다.
+- `update`·`delete`도 내부에서 `findById`를 호출하므로 없는 도서의 수정·삭제도 자동으로 404가 됩니다.
+
+**트랜잭션 적용** (`org.springframework.transaction.annotation.Transactional`)
+
+| Service | `@Transactional` (등록·수정·삭제) | `@Transactional(readOnly = true)` (조회) |
+| --- | --- | --- |
+| BookService | create, update, delete | findAll, findById, findByMember |
+| LikesService | like, unlike | count, isLiked, myLikes |
+| MembersService | updateMe, deleteMe | getMe |
+
+- CUD 메서드는 중간에 예외가 나면 자동 ROLLBACK 됩니다. 예: 회원 탈퇴는 ① 내 좋아요 ② 내 책의 좋아요 ③ 내 책 ④ 회원 순서로 지우는데, 한 단계라도 실패하면 전부 원래대로 돌아갑니다.
+- 조회 메서드는 `readOnly = true`로 변경 감지(Dirty Checking)를 꺼서 가볍게 실행합니다.
+- `jakarta.transaction.Transactional`에는 `readOnly` 속성이 없어서 Spring 것을 사용합니다.
+
+### 미션 6. 전역 예외 처리 (@RestControllerAdvice)
+
+`GlobalExceptionHandler`가 모든 Controller의 예외를 한 곳에서 받아 같은 모양의 JSON(`ErrorResponse`)으로 응답합니다.
+
+| 예외 | 상황 | 상태 코드 |
+| --- | --- | --- |
+| `BookNotFoundException`, `MemberNotFoundException` | 도서·회원 없음 | 404 |
+| `MethodArgumentNotValidException` | `@Valid` 검증 실패 | 400 + 필드별 메시지 |
+| `HttpMessageNotReadableException`, `MethodArgumentTypeMismatchException` | JSON 형식 오류, `/api/books/abc` | 400 |
+| `ResponseStatusException` | 로그인 필요, 본인 도서가 아님 | 401, 403 |
+| `NoResourceFoundException` | 없는 주소 | 404 |
+| `HttpRequestMethodNotSupportedException` | 지원하지 않는 메서드 | 405 |
+| `Exception` | 그 밖의 오류 (내용은 서버 로그에만) | 500 |
+
+```java
+@RestControllerAdvice
+public class GlobalExceptionHandler {
+
+    @ExceptionHandler({BookNotFoundException.class, MemberNotFoundException.class})
+    public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException e) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(404, e.getMessage()));
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        for (FieldError fieldError : e.getBindingResult().getFieldErrors()) {
+            errors.putIfAbsent(fieldError.getField(), fieldError.getDefaultMessage());
+        }
+        return ResponseEntity.badRequest()
+                .body(ErrorResponse.of(400, "입력값을 확인해 주세요.", errors));
+    }
+    // ... 400(형식), 401·403, 404(주소), 405, 500 핸들러는 소스 참고
+}
+```
+
+전체 코드: [`exception/GlobalExceptionHandler.java`](src/main/java/com/aivle/bookapp/exception/GlobalExceptionHandler.java), [`exception/ErrorResponse.java`](src/main/java/com/aivle/bookapp/exception/ErrorResponse.java)
+
+로그인하지 않고 `/api/**`를 호출할 때의 401은 Controller 앞의 Spring Security에서 발생하므로, `SecurityConfig`에서 같은 모양의 JSON을 직접 응답합니다.
+
+**에러 응답 예시** — `errors`는 검증 실패(400)일 때만 포함됩니다.
+
+도서 없음 → 404
+```json
+{ "status": 404, "message": "도서를 찾을 수 없습니다. id=999", "timestamp": "2026-12-08T10:00:00" }
+```
+
+검증 실패 → 400
+```json
+{
+  "status": 400,
+  "message": "입력값을 확인해 주세요.",
+  "errors": { "title": "제목은 필수입니다.", "content": "내용은 10자 이상 입력해 주세요." },
+  "timestamp": "2026-12-08T10:00:00"
+}
+```
+
+### 예외 시나리오 확인
+
+[`docs/postman/bookapp.postman_collection.json`](docs/postman/bookapp.postman_collection.json)의 **Exceptions** 폴더에 시나리오 15종(요청 18개)을 넣었습니다. 요청마다 Tests 스크립트가 상태 코드와 `message`/`errors`를 자동 확인합니다. 컬렉션 변수 `otherBookId`에는 다른 계정이 등록한 도서 id를 넣습니다.
+
+| # | 요청 | 기대 응답 | 결과 |
+| --- | --- | --- | --- |
+| 1 | `GET /api/books/999` | 404 "도서를 찾을 수 없습니다. id=999" | |
+| 2 | `GET /api/books/abc` | 400 "요청 형식이 올바르지 않습니다." | |
+| 3 | `GET /api/bookz` | 404 "요청한 주소를 찾을 수 없습니다." | |
+| 4 | `PUT /api/books/1` | 405 | |
+| 5 | 비로그인 `POST /api/books` | 401 "로그인이 필요합니다." | |
+| 6 | `POST /api/books` 제목 빈 값 + 내용 4자 | 400 (`errors.title`, `errors.content`) | |
+| 7 | `POST /api/books` JSON 깨짐 | 400 | |
+| 8 | `PATCH /api/books/999`, `DELETE /api/books/999` | 404 | |
+| 9 | 다른 회원의 도서 `PATCH` | 403 "본인이 등록한 도서만 수정·삭제할 수 있습니다." | |
+| 10 | `PATCH` 내용 1자 | 400 (`errors.content`) | |
+| 11 | `POST /api/books/999/likes` | 404 | |
+| 12 | `GET /api/books/999/likes/count`, `/likes/me`, `DELETE .../likes` | 404 | |
+| 13 | `PATCH /api/members/me` 닉네임 빈 값 + 출생연도 1800 | 400 (`errors.username`, `errors.birthyear`) | |
+| 14 | `PATCH /api/members/me` 출생연도에 문자 | 400 | |
+| 15 | 탈퇴 직후 같은 쿠키로 `GET /api/members/me` | 401 (탈퇴 시 세션 종료) | |
+| 16 | React `/books/999` 직접 입력 | "도서를 불러오지 못했어요: 도서를 찾을 수 없습니다. id=999" | |
+| 17 | React 로그아웃 상태 | "새 도서 등록" 버튼 숨김, `/books/new`는 로그인 안내 | |
+| 18 | React 다른 회원의 도서 상세 | 수정·삭제 버튼 숨김 | |
+| 19 | React 마이페이지 정보 수정·탭 전환 | 저장 후 이름 바로 반영, 탭별 목록 | |
+| 20 | React 목록 등록순 / 인기순 / 가나다순 | 좋아요 누른 책이 인기순 맨 앞 | |
+
+실행 방법: 컬렉션 Import → 브라우저에서 `http://localhost:8080/oauth2/authorization/google` 로그인 → F12 → Application → Cookies의 `JSESSIONID`를 요청 Headers에 `Cookie: JSESSIONID=값`으로 넣기 → Exceptions 폴더 **Run folder**. 15번은 테스트용 계정으로 맨 마지막에 실행합니다.
+
+(캡처: Postman Run folder 결과, React 화면)
+
+### 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+| --- | --- | --- |
+| `readOnly`를 쓰면 컴파일 에러 | `jakarta.transaction.Transactional` import | `org.springframework.transaction.annotation.Transactional`로 변경 |
+| 비로그인 401 응답 본문이 비어 있음 | Security 필터의 401은 `@RestControllerAdvice`가 받지 못함 | `SecurityConfig`의 인증 진입점에서 JSON 작성 |
+| 트랜잭션 없이 `deleteByBookId` 호출 시 500 | `No EntityManager with actual transaction available` | 삭제 메서드에 `@Transactional` |
+| 없는 도서 조회가 500 | `IllegalArgumentException`은 전역 핸들러의 500(나머지)으로 감 | `BookNotFoundException`으로 교체 → 404 |
 
 ---
 
