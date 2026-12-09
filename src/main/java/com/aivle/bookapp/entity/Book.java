@@ -26,8 +26,8 @@ public class Book {
     @Column(nullable = false, length = 50)
     private String title;
 
-    @NotBlank(message = "저자는 필수입니다.")
-    @Size(max = 50, message = "저자는 50자 이하로 입력해 주세요.")
+    // 저자는 요청 값을 쓰지 않고 등록할 때 서버가 작성자의 필명을 넣는다 (BookService.create).
+    // 응답에서는 작성자의 "현재" 필명을 보여 주므로(BookResponse), 이 값은 작성자가 없는 옛 도서용이다.
     @Column(nullable = false, length = 50)
     private String author;
 
