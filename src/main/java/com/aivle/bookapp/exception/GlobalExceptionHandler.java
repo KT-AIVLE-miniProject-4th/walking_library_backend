@@ -7,6 +7,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -43,8 +44,10 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(400, "입력값을 확인해 주세요.", errors));
     }
 
-    // ③ 400: JSON 모양이 틀림(예: birthyear에 "abc"), 주소의 id가 숫자가 아님(예: /api/books/abc)
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    // ③ 400: JSON 모양이 틀림(예: birthyear에 "abc"), 주소의 id가 숫자가 아님(예: /api/books/abc),
+    //        필수 쿼리 파라미터 없음(예: /api/members/check-username)
+    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,
+            MissingServletRequestParameterException.class})
     public ResponseEntity<ErrorResponse> handleBadRequest(Exception e) {
         return ResponseEntity.badRequest()
                 .body(ErrorResponse.of(400, "요청 형식이 올바르지 않습니다."));

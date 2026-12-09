@@ -1,7 +1,9 @@
 package com.aivle.bookapp.controller;
 
 import com.aivle.bookapp.dto.BookResponse;
+import com.aivle.bookapp.dto.MemberResponse;
 import com.aivle.bookapp.dto.MemberUpdateRequest;
+import com.aivle.bookapp.dto.ProfileRequest;
 import com.aivle.bookapp.entity.Members;
 import com.aivle.bookapp.security.LoginMember;
 import com.aivle.bookapp.service.BookService;
@@ -11,13 +13,14 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.List;
+import java.util.Map;
 import jakarta.validation.Valid;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.security.core.context.SecurityContextHolder;
 
 @RestController
-@RequestMapping("/api/members/me")
+@RequestMapping("/api/members")
 @RequiredArgsConstructor
 public class MembersController {
 
@@ -25,25 +28,43 @@ public class MembersController {
     private final BookService bookService;
     private final LikesService likesService;
 
-    @GetMapping
-    public ResponseEntity<Members> getMe() {
+    @GetMapping("/me")
+    public ResponseEntity<MemberResponse> getMe() {
         Long memberId = LoginMember.requireId();
 
         Members member = membersService.getMe(memberId);
 
-        return ResponseEntity.ok(member);
+        return ResponseEntity.ok(MemberResponse.from(member));
     }
 
-    @PatchMapping
-    public ResponseEntity<Members> updateMe(@Valid @RequestBody MemberUpdateRequest request) {
+    @PatchMapping("/me")
+    public ResponseEntity<MemberResponse> updateMe(@Valid @RequestBody MemberUpdateRequest request) {
         Long memberId = LoginMember.requireId();
 
         Members member = membersService.updateMe(memberId, request);
 
-        return ResponseEntity.ok(member);
+        return ResponseEntity.ok(MemberResponse.from(member));
     }
 
-    @DeleteMapping
+    // 필명 사용 가능 여부 (앞뒤 공백 제거 후 2~20자 아니면 400, 내 현재 필명은 사용 가능)
+    @GetMapping("/check-username")
+    public Map<String, Boolean> checkUsername(@RequestParam String username) {
+        Long memberId = LoginMember.requireId();
+
+        return Map.of("available", membersService.isUsernameAvailable(memberId, username));
+    }
+
+    // 프로필 만들기 완료 (필명 + 프로필 사진) → profileCompleted = true
+    @PutMapping("/me/profile")
+    public ResponseEntity<MemberResponse> completeProfile(@RequestBody ProfileRequest request) {
+        Long memberId = LoginMember.requireId();
+
+        Members member = membersService.completeProfile(memberId, request);
+
+        return ResponseEntity.ok(MemberResponse.from(member));
+    }
+
+    @DeleteMapping("/me")
     public ResponseEntity<Void> deleteMe(HttpServletRequest request) {
         Long memberId = LoginMember.requireId();
         membersService.deleteMe(memberId);
@@ -61,14 +82,14 @@ public class MembersController {
         return ResponseEntity.noContent().build();
     }
 
-    @GetMapping("/books")
+    @GetMapping("/me/books")
     public List<BookResponse> myBooks() {
         Long memberId = LoginMember.requireId();
 
         return bookService.findByMember(memberId).stream().map(BookResponse::from).toList();
     }
 
-    @GetMapping("/likes")
+    @GetMapping("/me/likes")
     public List<BookResponse> myLikes() {
         Long memberId = LoginMember.requireId();
 

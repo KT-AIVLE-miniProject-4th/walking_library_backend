@@ -2,7 +2,9 @@ package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.entity.Book;
+import com.aivle.bookapp.entity.Members;
 import com.aivle.bookapp.exception.BookNotFoundException;                 // ★ 추가
+import com.aivle.bookapp.exception.MemberNotFoundException;
 import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.repository.LikesRepository;
 import com.aivle.bookapp.repository.MembersRepository;
@@ -36,17 +38,21 @@ public class BookService {
                 .orElseThrow(() -> new BookNotFoundException(id));          // IllegalArgumentException(500) → 404
     }
 
+    // 요청의 author는 무시하고, 로그인한 회원을 작성자(member)로 연결한다.
+    // author 칼럼에는 등록 시점의 필명을 넣어 두고, 응답에서는 회원의 현재 필명을 보여 준다(BookResponse).
     @Transactional
     public Book create(Book book) {
         book.setId(null);
 
-        Long memberId = LoginMember.getId();
-
-        if (memberId != null) {
-            membersRepository.findById(memberId)
-                    .ifPresent(book::setMember);
+        Long memberId = LoginMember.requireId();
+        Members member = membersRepository.findById(memberId)
+                .orElseThrow(() -> new MemberNotFoundException(memberId));
+        if (member.getUsername() == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "프로필 만들기에서 필명을 먼저 정해 주세요.");
         }
 
+        book.setMember(member);
+        book.setAuthor(member.getUsername());
         return bookRepository.save(book);
     }
 
@@ -55,7 +61,6 @@ public class BookService {
         Book book = findById(id);                                            // 없으면 여기서 404
         checkOwner(book);
         if (request.getTitle() != null) book.setTitle(request.getTitle());
-        if (request.getAuthor() != null) book.setAuthor(request.getAuthor());
         if (request.getGenre() != null) book.setGenre(request.getGenre());
         if (request.getContent() != null) book.setContent(request.getContent());
         if (request.getCoverImageUrl() != null) book.setCoverImageUrl(request.getCoverImageUrl());

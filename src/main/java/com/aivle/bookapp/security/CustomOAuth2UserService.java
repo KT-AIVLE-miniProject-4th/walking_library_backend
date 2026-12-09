@@ -21,7 +21,7 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class CustomOAuth2UserService extends DefaultOAuth2UserService {
 
-    private static final int USERNAME_MAX = 20;
+    private static final int GOOGLE_IMAGE_MAX = 500; // Members.googleImageUrl 컬럼 길이
 
     private final MembersRepository membersRepository;
 
@@ -32,26 +32,25 @@ public class CustomOAuth2UserService extends DefaultOAuth2UserService {
         String provider = userRequest.getClientRegistration().getRegistrationId(); // "google"
         String providerId = googleUser.getAttribute("sub");
         String email = googleUser.getAttribute("email");
-        String name = googleUser.getAttribute("name");
+        String picture = googleUser.getAttribute("picture");
 
+        // 처음이면 가입. 필명(username)은 비워 두고 프로필 만들기에서 정한다
+        // (구글 이름을 넣으면 다른 회원과 겹칠 때 unique 제약으로 가입이 실패하므로)
         Members member = membersRepository.findByProviderAndProviderId(provider, providerId)
                 .orElseGet(() -> {
                     Members newMember = new Members();
                     newMember.setProvider(provider);
                     newMember.setProviderId(providerId);
                     newMember.setEmail(email);
-                    newMember.setUsername(toUsername(name, email));
-                    return membersRepository.save(newMember);
+                    return newMember;
                 });
+
+        // 구글 사진은 로그인할 때마다 최신 값으로 갱신 (너무 긴 주소는 저장하지 않음)
+        member.setGoogleImageUrl(picture != null && picture.length() <= GOOGLE_IMAGE_MAX ? picture : null);
+        member = membersRepository.save(member);
 
         Map<String, Object> attributes = new HashMap<>(googleUser.getAttributes());
         attributes.put(LoginMember.MEMBER_ID_KEY, member.getId());
         return new DefaultOAuth2User(googleUser.getAuthorities(), attributes, "sub");
-    }
-
-    // 이름이 없으면 이메일 앞부분, 20자(컬럼 길이) 넘으면 자르기
-    private String toUsername(String name, String email) {
-        String base = (name != null && !name.isBlank()) ? name : email.split("@")[0];
-        return base.length() > USERNAME_MAX ? base.substring(0, USERNAME_MAX) : base;
     }
 }
