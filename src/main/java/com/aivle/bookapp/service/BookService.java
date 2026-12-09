@@ -67,7 +67,6 @@ public class BookService {
         Book book = findById(id);                                            // 없으면 여기서 404
         checkOwner(book);
         likesRepository.deleteByBookId(id);
-        if (true) throw new IllegalStateException("롤백 실험");
         bookRepository.delete(book);
     }
 

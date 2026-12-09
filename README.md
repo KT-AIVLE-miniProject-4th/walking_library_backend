@@ -14,7 +14,7 @@
 
 ## 현재 구현 상태
 
-도서 CRUD 5종, 입력 검증, 구글 로그인, 회원 정보 조회·수정·탈퇴, 좋아요, 인기 도서 정렬이 `main`에 병합되어 동작합니다. 3일차에 사용자 정의 예외, 전역 예외 처리, 트랜잭션을 적용했습니다([11장](#11-미션-56-구현-내용-3일차)). AI 표지 생성은 4일차 예정입니다.
+도서 CRUD 5종, 입력 검증, 구글 로그인, 회원 정보 조회·수정·탈퇴, 좋아요, 인기 도서 정렬이 `main`에 병합되어 동작합니다. 3일차에 사용자 정의 예외, 전역 예외 처리, 트랜잭션을 적용했습니다([11장](#11-미션-56-구현-내용-3일차)). 4일차에 AI 표지 생성·저장 흐름을 완성했습니다([12장](#12-미션-7-구현-내용-4일차)).
 
 | 구분 | 현재 상태 |
 | --- | --- |
@@ -22,7 +22,7 @@
 | 예외 처리 + 트랜잭션 (미션 5·6) | ✅ 완료 |
 | 구글 로그인 · 회원 · 좋아요 (팀 추가 기능) | ✅ 완료 |
 | CORS | ✅ `http://localhost:5173` |
-| AI 표지 생성 (미션 7) | ⏳ 4일차 |
+| AI 표지 생성 (미션 7) | ✅ 완료 |
 | 댓글 | ❌ 범위 제외 (12.04 결정) |
 
 ---
@@ -40,6 +40,7 @@
 9. [진행 현황](#9-진행-현황)
 10. [미션 3·4 구현 내용](#10-미션-34-구현-내용-2일차)
 11. [미션 5·6 구현 내용](#11-미션-56-구현-내용-3일차)
+12. [미션 7 구현 내용](#12-미션-7-구현-내용-4일차)
 
 ---
 
@@ -174,7 +175,7 @@ erDiagram
 
 ## 6. API 명세
 
-> BOOK-08(AI 표지 생성)은 4일차 예정이고, 나머지 API는 `main`에 구현되어 있습니다. 로그아웃은 Spring Security 기본 경로인 `POST /logout`을 사용합니다.
+> 모든 API가 `main`에 구현되어 있습니다. BOOK-08(AI 표지 저장)은 별도 API 없이 BOOK-04(`PATCH /api/books/{bookId}`)로 `coverImageUrl`만 보내 표지를 저장합니다. 로그아웃은 Spring Security 기본 경로인 `POST /logout`을 사용합니다.
 
 모든 API는 `/api`로 시작합니다. 단, 구글 로그인(AUTH-01, AUTH-02)은 OAuth 2.0 표준 경로를 사용합니다.
 
@@ -203,7 +204,7 @@ erDiagram
 | BOOK-05 | 도서 삭제 | DELETE | `/api/books/{bookId}` |
 | BOOK-06 | 도서 검색 | GET | `/api/books?keyword={keyword}` |
 | BOOK-07 | 내가 작성한 도서 조회 | GET | `/api/members/me/books` |
-| BOOK-08 | AI 표지 이미지 생성 | POST | `/api/covers/generate` |
+| BOOK-08 | AI 표지 저장 | PATCH | `/api/books/{bookId}` (body: `coverImageUrl`만) |
 
 **도서(Book) 응답 예시**
 ```json
@@ -223,7 +224,7 @@ erDiagram
 - `title`, `author`, `genre`, `content`는 필수입니다.
 - `title`은 50자 이하, `content`는 10자 이상이어야 합니다.
 - `genre`는 `소설`, `에세이`, `시`, `판타지`, `SF`, `추리/스릴러`, `로맨스`, `자기계발`, `기타` 중 하나입니다.
-- `coverImageUrl`에는 AI가 만든 표지가 **base64 data URL**(수 MB)로 저장되므로, 길이 제한이 없는 타입을 써야 합니다.
+- `coverImageUrl`에는 AI가 만든 표지가 **base64 data URL**(수 MB)로 저장되므로, 길이 제한이 없는 **TEXT 컬럼**(`@Column(columnDefinition = "TEXT")`)을 사용합니다. 표지 생성은 프론트엔드가 OpenAI를 직접 호출하고, 백엔드는 받은 값을 저장만 합니다.
 
 ### 6-3. 찜 관리 (LIKES)
 
@@ -278,6 +279,7 @@ export const API_URL = 'http://localhost:8080/api';
 | 1일차 (12.04) | R&R 확정, 4차 프론트엔드 분석, ERD · API 정의서 작성 및 확정, Spring Boot 프로젝트 생성, Entity · Repository · Service · Controller 골격, CORS 설정, Git 초기 커밋 |
 | 2일차 (12.07) | 미션 3·4: 도서 CRUD 5종, 입력 검증, Postman 테스트, 프론트 1차 연동 / 팀 추가 기능: 좋아요, 회원, 구글 로그인 |
 | 3일차 (12.08) | 미션 5·6: 사용자 정의 예외(`BookNotFoundException`, `MemberNotFoundException`), 전역 예외 처리(`@RestControllerAdvice`), Service별 `@Transactional` 적용, Postman 예외 시나리오 / 프론트: 에러 메시지 표시, 작성자 버튼 처리, 정렬 토글, 마이페이지 꾸미기 |
+| 4일차 (12.09) | 미션 7: AI 표지 생성·저장 흐름 완성 (프론트가 OpenAI 호출 → `coverImageUrl`을 POST/PATCH로 전송 → TEXT 컬럼 저장), 도서 삭제 롤백 실험 코드 제거, README 정리 |
 
 ---
 
@@ -293,7 +295,7 @@ export const API_URL = 'http://localhost:8080/api';
 | 찜 API (LIKE-01 ~ 05) | ✅ 완료 |
 | 예외 처리 · 트랜잭션 (미션 5·6) | ✅ 완료 |
 | CORS 설정 (WebConfig) | ✅ 완료 (`http://localhost:5173`) |
-| AI 표지 생성 (BOOK-08) | ⏳ 4일차 |
+| AI 표지 생성 (BOOK-08) | ✅ 완료 |
 | Entity — Comment | ❌ 범위 제외 |
 
 ---
@@ -518,6 +520,93 @@ public class GlobalExceptionHandler {
 | 비로그인 401 응답 본문이 비어 있음 | Security 필터의 401은 `@RestControllerAdvice`가 받지 못함 | `SecurityConfig`의 인증 진입점에서 JSON 작성 |
 | 트랜잭션 없이 `deleteByBookId` 호출 시 500 | `No EntityManager with actual transaction available` | 삭제 메서드에 `@Transactional` |
 | 없는 도서 조회가 500 | `IllegalArgumentException`은 전역 핸들러의 500(나머지)으로 감 | `BookNotFoundException`으로 교체 → 404 |
+| 도서 삭제가 항상 500 | 롤백 실험용 throw가 `BookService.delete()`에 남아 있었음 | 실험 코드 삭제 → 204 |
+
+---
+
+## 12. 미션 7 구현 내용 (4일차)
+
+> 4일차 목표: AI 표지 생성·저장 흐름 완성. 표지 생성은 프론트엔드가 OpenAI를 직접 호출하고, 백엔드는 별도 API 없이 기존 BOOK-03(POST)·BOOK-04(PATCH)로 `coverImageUrl`을 받아 저장합니다.
+
+### AI 표지 흐름
+
+| 단계 | 위치 | 내용 |
+| --- | --- | --- |
+| ① | React | 사용자가 입력한 API Key와 프롬프트로 OpenAI 이미지 생성 API(`gpt-image-2`) 호출 |
+| ② | OpenAI | 생성한 이미지를 `b64_json`(base64 문자열)으로 응답 |
+| ③ | React | `data:image/...;base64,...` 형태의 **Data URL**로 변환 → 미리보기, 마음에 들지 않으면 재생성 |
+| ④ | React → 백엔드 | 등록은 `POST /api/books`, 수정은 `PATCH /api/books/{bookId}`의 body에 `coverImageUrl` 전송 |
+| ⑤ | 백엔드 | `BookService.update`(등록은 `create`)가 `coverImageUrl`을 **TEXT 컬럼**에 저장 |
+| ⑥ | React | 목록·상세 화면에서 `<img src={coverImageUrl}>`로 표지 표시 |
+
+- OpenAI **API Key는 백엔드에 저장하지 않습니다.** 서버·파일·DB 어디에도 남기지 않고, 화면에서 입력한 값으로 브라우저가 OpenAI를 직접 호출합니다.
+- 이미지는 별도 파일 서버 없이 Data URL 문자열 그대로 도서 행에 저장됩니다.
+
+### 백엔드 코드
+
+```java
+// Book.java: base64 Data URL은 수 MB라 VARCHAR(255)로는 부족 → 길이 제한 없는 TEXT
+@Column(columnDefinition = "TEXT")
+private String coverImageUrl;
+```
+
+```java
+// BookService.update: PATCH에 coverImageUrl이 들어 있으면 표지만 교체 (null이면 기존 값 유지)
+if (request.getCoverImageUrl() != null) book.setCoverImageUrl(request.getCoverImageUrl());
+```
+
+### 프론트엔드 코드 요약 ([walking_library](https://github.com/KT-AIVLE-miniProject-4th/walking_library))
+
+```js
+// src/api/openai.js: OpenAI 응답의 b64_json → Data URL 변환
+const b64 = data?.data?.[0]?.b64_json;
+if (!b64) throw new Error('응답 형식이 예상과 달라요');
+return `data:image/${outputFormat};base64,${b64}`;
+```
+
+```js
+// src/pages/BookEditPage.jsx: 바뀐 필드만 모아 PATCH (표지만 바꾸면 coverImageUrl만 전송)
+if (coverImageUrl !== (book.coverImageUrl || '')) patch.coverImageUrl = coverImageUrl;
+const updatedBook = await updateBook(id, patch);   // PATCH /api/books/{id}
+```
+
+- `openai.js`는 401이면 "API Key를 확인해 주세요", 429면 사용량 한도 메시지를 보여 줍니다.
+
+### 확인 결과
+
+| # | 확인 항목 | 기대 결과 | 결과 |
+| --- | --- | --- | --- |
+| 1 | AI 표지를 넣어 도서 등록 | 201, 목록·상세에 표지 표시 | ✅ 통과 |
+| 2 | 수정 화면에서 표지 재생성 후 저장 → 새로고침 | 바뀐 표지가 유지됨 | ✅ 통과 |
+| 3 | 약 4MB / 12MB Data URL로 `PATCH` | 둘 다 200 | ✅ 통과 |
+| 4 | API Key 미입력 | 생성 버튼 비활성 | ✅ 통과 |
+| 5 | 잘못된 API Key 입력 | "API Key를 확인해 주세요" 메시지 | ✅ 통과 |
+| 6 | 다른 회원의 도서 표지 `PATCH` | 403 "본인이 등록한 도서만 수정·삭제할 수 있습니다." | ✅ 통과 |
+| 7 | 로그아웃 상태에서 `PATCH` | 401 "로그인이 필요합니다." | ✅ 통과 |
+| 8 | 본인 도서 삭제 | 204 | ✅ 통과 |
+
+### React 화면 캡처
+
+#### 21. AI 표지 생성 모달
+![21 AI 표지 생성 모달](docs/images/%2321%5BAI%ED%91%9C%EC%A7%80%EC%83%9D%EC%84%B1%EB%AA%A8%EB%8B%AC%5D.png)
+
+#### 22. 표지 반영 (목록·상세)
+![22-1 표지 반영 목록](docs/images/%2322-1%5B%ED%91%9C%EC%A7%80%EB%B0%98%EC%98%81%EB%AA%A9%EB%A1%9D%5D.png)
+
+![22-2 표지 반영 상세](docs/images/%2322-2%5B%ED%91%9C%EC%A7%80%EB%B0%98%EC%98%81%EC%83%81%EC%84%B8%5D.png)
+
+#### 23. API Key 오류
+![23 API Key 오류](docs/images/%2323%5BAPIKey%EC%98%A4%EB%A5%98%5D.png)
+
+#### 24. 도서 삭제
+![24 도서 삭제](docs/images/%2324%5B%EB%8F%84%EC%84%9C%EC%82%AD%EC%A0%9C%5D.png)
+
+### 트러블슈팅
+
+| 문제 | 원인 | 해결 |
+| --- | --- | --- |
+| 표지 저장 시 `Value too long` 위험 | base64 Data URL이 수 MB라 기본 `VARCHAR(255)`를 넘음 | `coverImageUrl`을 `@Column(columnDefinition = "TEXT")`로 선언 |
+| 도서 삭제가 항상 500 | 3일차 롤백 실험용 `throw`가 `BookService.delete()`에 남아 있었음 | 실험 코드 삭제 → 204 |
 
 ---
 
