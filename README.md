@@ -585,22 +585,6 @@ const updatedBook = await updateBook(id, patch);   // PATCH /api/books/{id}
 | 7 | 로그아웃 상태에서 `PATCH` | 401 "로그인이 필요합니다." | ✅ 통과 |
 | 8 | 본인 도서 삭제 | 204 | ✅ 통과 |
 
-### React 화면 캡처
-
-#### 21. AI 표지 생성 모달
-![21 AI 표지 생성 모달](docs/images/%2321%5BAI%ED%91%9C%EC%A7%80%EC%83%9D%EC%84%B1%EB%AA%A8%EB%8B%AC%5D.png)
-
-#### 22. 표지 반영 (목록·상세)
-![22-1 표지 반영 목록](docs/images/%2322-1%5B%ED%91%9C%EC%A7%80%EB%B0%98%EC%98%81%EB%AA%A9%EB%A1%9D%5D.png)
-
-![22-2 표지 반영 상세](docs/images/%2322-2%5B%ED%91%9C%EC%A7%80%EB%B0%98%EC%98%81%EC%83%81%EC%84%B8%5D.png)
-
-#### 23. API Key 오류
-![23 API Key 오류](docs/images/%2323%5BAPIKey%EC%98%A4%EB%A5%98%5D.png)
-
-#### 24. 도서 삭제
-![24 도서 삭제](docs/images/%2324%5B%EB%8F%84%EC%84%9C%EC%82%AD%EC%A0%9C%5D.png)
-
 ### 트러블슈팅
 
 | 문제 | 원인 | 해결 |
